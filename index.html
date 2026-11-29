@@ -2986,9 +2986,11 @@ function vMKeamanan(){
   <div class="card" style="margin-top:16px"><h4>Order Tersimpan</h4><p>Atur apakah order yang sudah disimpan (open bill) boleh dihapus langsung oleh kasir. Berlaku di semua kasir setelah sinkronisasi.</p>
   ${chk('o_vf','Order tersimpan harus di-void dulu (tombol Hapus di kasir diganti Void)',!!(D.outlet||{}).voidFirst)}
   <div class="hint">Saat Void, kasir wajib mengisi alasan dan meminta persetujuan PIN Supervisor / Owner (Supervisor dan Owner tidak perlu PIN). Setiap void dicatat di kasir.</div>
+  ${chk('o_rs','Potong stok saat Simpan Order (stok produk atau bahan baku resep langsung berkurang)',!!(D.outlet||{}).resOrder)}
+  <div class="hint">Stok dikembalikan otomatis bila order dihapus, di-void, atau itemnya dikurangi. Saat order dibayar, stok tidak dipotong dua kali. Nonaktif = stok baru terpotong saat pembayaran.</div>
   <button class="btn pri" style="margin-top:12px" onclick="saveVoidFirst(this)">Simpan</button></div>`;
 }
-function saveVoidFirst(btn){safe(()=>push('outlet',{...(D.outlet||{}),voidFirst:ck('o_vf'),vts:Date.now()}),btn)}
+function saveVoidFirst(btn){safe(()=>push('outlet',{...(D.outlet||{}),voidFirst:ck('o_vf'),vts:Date.now(),resOrder:ck('o_rs'),zts:Date.now()}),btn)}
 function vRekening(){
  const l=BANKS(),mp=CMAP();
  const mrow=k=>`<tr><td>${mLabel(k)}</td><td>${/^ch_/.test(k)?(CMAP()[k]&&BANKS().some(x=>x.id===CMAP()[k])?esc(accName(CMAP()[k])):'<span class="mut">Ikut metode bayarnya</span>'):esc(accName(accOf(k)))}</td></tr>`;
