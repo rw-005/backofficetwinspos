@@ -2287,7 +2287,7 @@ function vMProduk(){
  const q=PM.q.toLowerCase(),isB=PM.k==='bahan',isR=PM.k==='resep';
  const grp=D.products.filter(p=>isB?!!p.bahan:!p.bahan),cats=[...new Set(grp.map(p=>p.cat||'Umum'))].sort();
  const low=grp.filter(p=>p.active!==false&&(+p.stock||0)<=(+p.minStock||0)&&p.trackStock!==false);
- const rec=D.products.filter(p=>!p.bahan&&(p.recipe||[]).length);
+ const rec=D.products.filter(hasRec);
   const kpi=isR?`<div class="kg"><div class="kc"><small>Produk beresep</small><b>${rec.length}</b></div><div class="kc"><small>Bahan baku terdaftar</small><b>${D.products.filter(p=>p.bahan).length}</b></div></div>`
   :`<div class="kg"><div class="kc"><small>Jumlah ${isB?'bahan baku':'produk'}</small><b>${grp.length}</b></div><div class="kc"><small>Stok menipis</small><b style="color:var(--${low.length?'bad':'ok'})">${low.length}</b></div><div class="kc"><small>Nilai stok (HPP)</small><b>${rp(sum(grp,p=>(+p.stock||0)*(+p.cogs||0)))}</b></div></div>`;
  const search=`<input placeholder="Cari nama, kategori, kode…" value="${esc(PM.q)}" oninput="PM.q=this.value;mpRows()">`;
@@ -2308,9 +2308,9 @@ function mpTableB(l){
  return`<table><tr><th style="width:34px"><input type="checkbox" title="Pilih semua yang tampil" onchange="psAll(this.checked)" ${l.length&&l.every(p=>PSEL[p.id])?'checked':''}></th><th>Bahan</th><th>Kategori</th><th class="r">Stok</th><th class="r">HPP / satuan</th><th class="r">Nilai stok</th><th></th></tr>${l.slice(0,pgLim('mp',PM.k+'|'+PM.q+'|'+PM.cat+'|'+PM.low)).map(p=>{const s=+p.stock||0,lowS=s<=(+p.minStock||0);return`<tr><td><input type="checkbox" ${PSEL[p.id]?'checked':''} onchange="psTog('${p.id}',this.checked)"></td><td><b>${esc(p.name)}</b>${(p.recipe||[]).length?' <span class="badge g">Setengah jadi</span>':''}</td><td>${esc(p.cat||'Umum')}</td><td class="r"><b style="color:var(--${lowS?'bad':'tx'})">${fq(s)}</b> ${esc(p.unit||'')}${lowS?' <span class="badge v">menipis</span>':''}</td><td class="r">${rp(p.cogs||0)}</td><td class="r">${rp(s*(+p.cogs||0))}</td><td style="text-align:right"><button class="btn sm" onclick="stockForm('${p.id}')">+ Stok</button> <button class="btn sm" onclick="prodForm('${p.id}')">Ubah</button></td></tr>`}).join('')}</table>`+pgMore('mp',l.length,Math.min(l.length,PG.mp.n),'mpRows');
 }
 function mpTableR(){
- const q=PM.q.toLowerCase(),l=D.products.filter(p=>!p.bahan&&(p.recipe||[]).length&&(!q||String(p.name).toLowerCase().includes(q)));
+ const q=PM.q.toLowerCase(),l=D.products.filter(p=>hasRec(p)&&(!q||String(p.name).toLowerCase().includes(q)));
  if(!l.length)return'<div class="empty">Belum ada produk beresep. Buka menu Produk, Ubah produk, lalu isi bagian Resep.</div>';
- return`<table><tr><th>Produk</th><th>Resep per 1 ${'satuan'}</th><th class="r">Biaya bahan</th><th class="r">Harga</th><th class="r">Margin</th><th>Bahan terpotong</th><th></th></tr>${l.map(p=>{const c=recCostVal(p.recipe),m=p.price?((p.price-c)/p.price*100):0,trk=p.trackStock!==false;return`<tr><td><b>${esc(p.name)}</b>${trk?'<br><small class="mut">Stok '+fq(+p.stock||0)+' '+esc(p.unit||'')+'</small>':''}</td><td>${p.recipe.map(r=>{const b=D.products.find(x=>x.id===r.id);return esc(b?b.name:'(dihapus)')+' '+fq(r.q)+' '+esc(b?b.unit||'':'')}).join('<br>')}</td><td class="r">${rp(c)}</td><td class="r">${rp(p.price)}</td><td class="r" style="color:var(--${m<=0?'bad':m<10?'warn':'ok'})">${pct(m)}</td><td>${trk?'<span class="badge k">Saat Produksi</span>':'<span class="badge g">Saat terjual</span>'}</td><td style="text-align:right">${trk?`<button class="btn sm" onclick="prodnForm('${p.id}')">Produksi</button> `:''}<button class="btn sm" onclick="prodForm('${p.id}')">Ubah</button></td></tr>`}).join('')}</table>`;
+ return`<table><tr><th>Produk</th><th>Resep per 1 ${'satuan'}</th><th class="r">Biaya bahan</th><th class="r">Harga</th><th class="r">Margin</th><th>Bahan terpotong</th><th></th></tr>${l.map(p=>{const c=recCostVal(p.recipe||[]),m=p.price?((p.price-c)/p.price*100):0,trk=p.trackStock!==false;return`<tr><td><b>${esc(p.name)}</b>${trk?'<br><small class="mut">Stok '+fq(+p.stock||0)+' '+esc(p.unit||'')+'</small>':''}</td><td>${(p.recipe||[]).map(r=>{const b=D.products.find(x=>x.id===r.id);return esc(b?b.name:'(dihapus)')+' '+fq(r.q)+' '+esc(b?b.unit||'':'')}).join('<br>')}${vRecs(p).map(x=>`<div style="margin-top:4px"><b>Varian ${esc(x.name)}:</b> ${x.recipe.map(r=>{const b=D.products.find(z=>z.id===r.id);return esc(b?b.name:'(dihapus)')+' '+fq(r.q)+' '+esc(b?b.unit||'':'')}).join(', ')}</div>`).join('')}</td><td class="r">${rp(c)}</td><td class="r">${rp(p.price)}</td><td class="r" style="color:var(--${m<=0?'bad':m<10?'warn':'ok'})">${pct(m)}</td><td>${trk?'<span class="badge k">Saat Produksi</span>':'<span class="badge g">Saat terjual</span>'}</td><td style="text-align:right">${trk?`<button class="btn sm" onclick="prodnForm('${p.id}')">Produksi</button> `:''}<button class="btn sm" onclick="prodForm('${p.id}')">Ubah</button></td></tr>`}).join('')}</table>`;
 }
 function pbRows(){
  const days=+PM.pk||30,a=Date.now()-days*864e5,u={};
@@ -2985,12 +2985,14 @@ function vMKeamanan(){
  return`<div class="card"><h4>Keamanan Sesi</h4><p>Keluar otomatis bila back office tidak dipakai (berlaku untuk perangkat ini)</p><div class="tool"><select onchange="setIdle(this.value)">${[[15,'15 menit'],[30,'30 menit'],[60,'1 jam'],[120,'2 jam'],[0,'Nonaktif']].map(([v,l])=>`<option value="${v}" ${idleMin()===v?'selected':''}>${l}</option>`).join('')}</select><span class="mut" id="idle_ok"></span></div></div>
   <div class="card" style="margin-top:16px"><h4>Order Tersimpan</h4><p>Atur apakah order yang sudah disimpan (open bill) boleh dihapus langsung oleh kasir. Berlaku di semua kasir setelah sinkronisasi.</p>
   ${chk('o_vf','Order tersimpan harus di-void dulu (tombol Hapus di kasir diganti Void)',!!(D.outlet||{}).voidFirst)}
-  <div class="hint">Saat Void, kasir wajib mengisi alasan dan meminta persetujuan PIN Supervisor / Owner (Supervisor dan Owner tidak perlu PIN). Setiap void dicatat di kasir.</div>
+  <div class="hint">Saat Void aktif, kasir wajib mengisi alasan. Item yang sudah tersimpan di order juga tidak bisa dihapus atau dikurangi biasa lagi: tombol hapus dan tombol kurang di keranjang berubah menjadi Void per item. Setiap void dicatat di kasir.</div>
+  <label style="margin-top:10px">Siapa yang boleh menyetujui void</label>
+  <select id="o_va"><option value="role" ${((D.outlet||{}).voidAuth||'role')==='role'?'selected':''}>Supervisor / Owner (kasir lain minta PIN atasan)</option><option value="owner" ${(D.outlet||{}).voidAuth==='owner'?'selected':''}>Hanya Owner (semua lainnya minta PIN Owner)</option><option value="none" ${(D.outlet||{}).voidAuth==='none'?'selected':''}>Semua kasir boleh (tanpa PIN, tetap wajib alasan)</option></select>
   ${chk('o_rs','Potong stok saat Simpan Order (stok produk atau bahan baku resep langsung berkurang)',!!(D.outlet||{}).resOrder)}
   <div class="hint">Stok dikembalikan otomatis bila order dihapus, di-void, atau itemnya dikurangi. Saat order dibayar, stok tidak dipotong dua kali. Nonaktif = stok baru terpotong saat pembayaran.</div>
   <button class="btn pri" style="margin-top:12px" onclick="saveVoidFirst(this)">Simpan</button></div>`;
 }
-function saveVoidFirst(btn){safe(()=>push('outlet',{...(D.outlet||{}),voidFirst:ck('o_vf'),vts:Date.now(),resOrder:ck('o_rs'),zts:Date.now()}),btn)}
+function saveVoidFirst(btn){safe(()=>push('outlet',{...(D.outlet||{}),voidFirst:ck('o_vf'),voidAuth:v('o_va')||'role',vts:Date.now(),resOrder:ck('o_rs'),zts:Date.now()}),btn)}
 function vRekening(){
  const l=BANKS(),mp=CMAP();
  const mrow=k=>`<tr><td>${mLabel(k)}</td><td>${/^ch_/.test(k)?(CMAP()[k]&&BANKS().some(x=>x.id===CMAP()[k])?esc(accName(CMAP()[k])):'<span class="mut">Ikut metode bayarnya</span>'):esc(accName(accOf(k)))}</td></tr>`;
@@ -4589,6 +4591,8 @@ function dpDel(sid,did){
 
 /* ---------- Bahan baku, resep, produksi ---------- */
 const pmKind=p=>PM.k==='bahan'?!!p.bahan:!p.bahan;
+const vRecs=p=>(p.variants||[]).filter(x=>x.rm==='sendiri'&&(x.recipe||[]).length);
+const hasRec=p=>!p.bahan&&((p.recipe||[]).length||vRecs(p).length);
 const bahanList=ex=>D.products.filter(b=>b.bahan&&b.id!==ex).sort((x,y)=>String(x.name).localeCompare(String(y.name)));
 function recRow(r,ex){
  const bl=bahanList(ex);
@@ -4600,27 +4604,31 @@ function recCostVal(rows){return Math.round(sum(rows||recRows(),r=>{const b=D.pr
 function recCost(){const h=$('#f_rech');if(!h)return;const rows=recRows();if(ck('f_bhn')){const ry=+v('f_ry')||0;h.textContent=rows.length?(ry>0?'Biaya bahan: '+rp(recCostVal(rows))+' untuk '+fq(ry)+' satuan, jadi sekitar '+rp(recCostVal(rows)/ry)+' per satuan.':'Isi berapa satuan yang dihasilkan resep ini.'):'';return}h.textContent=rows.length?'Biaya bahan per satuan: '+rp(recCostVal(rows))+(ck('f_rauto')?'. HPP produk akan diisi dengan angka ini.':'.'):'';}
 function recUi(){const cw=$('#f_chw');if(cw)cw.style.display=ck('f_bhn')?'none':'';const pw=$('#f_pkw');if(pw)pw.style.display=ck('f_bhn')?'none':'';const b=ck('f_bhn'),ry=$('#f_ryw'),rp2=$('#f_rpw'),rl=$('#f_recl');if(ry)ry.style.display=b?'':'none';if(rp2)rp2.style.display=b?'none':'';if(rl)rl.textContent=b?'Bahan setengah jadi (opsional): dibuat dari bahan baku lain':'Resep: bahan yang terpakai untuk 1 satuan produk ini (opsional)';recCost();if(ck('f_bhn')){const t=$('#f_trk');if(t)t.checked=true}}
 function prodnForm(pre){
- const ps=D.products.filter(p=>(p.recipe||[]).length&&(p.bahan||p.active!==false));
+ const ps=D.products.filter(p=>((p.recipe||[]).length||vRecs(p).length)&&(p.bahan||p.active!==false));
  if(!ps.length){alert('Belum ada produk yang punya resep. Buat resep dulu lewat Ubah produk.');return}
  dlg(`<h3>Catat Produksi</h3><div class="mut" style="margin-bottom:8px">Bahan baku dipotong sesuai resep, lalu stok produk jadi bertambah (kalau produknya menghitung stok).</div>
- <label>Produk yang dibuat</label><select id="pr_p" onchange="prodnHint()">${ps.map(p=>`<option value="${esc(p.id)}" ${p.id===pre?'selected':''}>${p.bahan?'[Setengah jadi] ':''}${esc(p.name)}${p.trackStock===false&&!p.bahan?' (bahan terpotong saat terjual)':''}</option>`).join('')}</select>
+ <label>Produk yang dibuat</label><select id="pr_p" onchange="prodnVar();prodnHint()">${ps.map(p=>`<option value="${esc(p.id)}" ${p.id===pre?'selected':''}>${p.bahan?'[Setengah jadi] ':''}${esc(p.name)}${p.trackStock===false&&!p.bahan?' (bahan terpotong saat terjual)':''}</option>`).join('')}</select>
+ <div id="pr_vw" style="display:none"><label>Varian yang dibuat</label><select id="pr_v" onchange="prodnHint()"></select></div>
  ${fld('pr_q','Jumlah hasil produksi','','number','','oninput="prodnHint()"')}${fld('pr_note','Catatan (opsional)','')}
  <div class="hint" id="pr_h"></div>
  <div class="acts2"><button class="btn pri" onclick="prodnSave(this)">Simpan Produksi</button><button class="btn" onclick="closeDlg()">Batal</button></div>`);
- prodnHint();
+
+ prodnVar();prodnHint();
 }
-function prodnNeed(){const p=D.products.find(x=>x.id===v('pr_p')),q=+v('pr_q')||0;if(!p)return null;return{p,q,rows:(p.recipe||[]).map(r=>{const b=D.products.find(x=>x.id===r.id);return{b,id:r.id,need:Math.round(r.q*q*1000)/1000}}).filter(x=>x.b)}}
+function prodnVar(){const p=D.products.find(x=>x.id===v('pr_p')),w=$('#pr_vw'),s=$('#pr_v');if(!w||!s)return;const vs=p?vRecs(p):[];if(!vs.length){w.style.display='none';s.innerHTML='';return}w.style.display='';s.innerHTML=((p.recipe||[]).length?'<option value="">Tanpa varian (resep produk)</option>':'')+vs.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}</option>`).join('')}
+function prodnRec(p){const vn=v('pr_v'),x=vn?(p.variants||[]).find(z=>z.name===vn):null;return x&&(x.recipe||[]).length?x.recipe:(p.recipe||[])}
+function prodnNeed(){const p=D.products.find(x=>x.id===v('pr_p')),q=+v('pr_q')||0;if(!p)return null;const rc=prodnRec(p);return{p,q,rc,vn:v('pr_v'),rows:rc.map(r=>{const b=D.products.find(x=>x.id===r.id);return{b,id:r.id,need:Math.round(r.q*q*1000)/1000}}).filter(x=>x.b)}}
 function prodnHint(){const n=prodnNeed(),h=$('#pr_h');if(!n||!h)return;const auto=n.p.trackStock===false&&!n.p.bahan?'<div class="note" style="margin-bottom:6px">Produk ini tidak menghitung stok sendiri: bahannya sudah terpotong otomatis setiap terjual di kasir. Jangan catat produksi untuk produk ini, nanti bahan terpotong dua kali. Pakai Produksi hanya untuk produk yang menghitung stok.</div>':'';h.innerHTML=auto+(n.q>0?n.rows.map(x=>`${esc(x.b.name)}: pakai <b>${fq(x.need)} ${esc(x.b.unit||'')}</b> (stok ${fq(+x.b.stock||0)})`+((+x.b.stock||0)<x.need?' <span class="badge v">kurang</span>':'')).join('<br>'):'Isi jumlah hasil produksi.')}
 async function prodnSave(btn){
  const n=prodnNeed();if(!n||!(n.q>0)){alert('Isi jumlah hasil produksi');return}
  if(n.p.trackStock===false&&!n.p.bahan&&!confirm('Produk ini memotong bahan otomatis saat terjual. Mencatat produksi akan memotong bahan sekali lagi. Tetap lanjutkan?'))return;
  const kurang=n.rows.filter(x=>(+x.b.stock||0)<x.need);
  if(kurang.length&&!confirm('Stok kurang untuk: '+kurang.map(x=>x.b.name).join(', ')+'. Lanjutkan? Stok bahan akan menjadi minus.'))return;
- const note='[PRODUKSI] '+n.p.name+(v('pr_note').trim()?' · '+v('pr_note').trim():'');let outOk=false;
+ const note='[PRODUKSI] '+n.p.name+(n.vn?' ('+n.vn+')':'')+(v('pr_note').trim()?' · '+v('pr_note').trim():'');let outOk=false;
  btn.disabled=true;btn.textContent='Menyimpan…';
  try{
   await pushPost('stock_bulk',{mode:'out',note,items:n.rows.map(x=>({id:x.id,qty:x.need,note:note.slice(0,100)}))});outOk=true;
-  if(n.p.trackStock!==false||n.p.bahan)await pushPost('stock_bulk',{mode:'add',hppMode:'avg',note,items:[{id:n.p.id,qty:n.q,buyPrice:n.p.bahan?+sum(n.p.recipe||[],r=>{const b=D.products.find(x=>x.id===r.id);return r.q*(b?+b.cogs||0:0)}).toFixed(2):recCostVal(n.p.recipe),note:note.slice(0,100)}]});
+  if(n.p.trackStock!==false||n.p.bahan)await pushPost('stock_bulk',{mode:'add',hppMode:'avg',note,items:[{id:n.p.id,qty:n.q,buyPrice:n.p.bahan?+sum(n.p.recipe||[],r=>{const b=D.products.find(x=>x.id===r.id);return r.q*(b?+b.cogs||0:0)}).toFixed(2):recCostVal(n.rc),note:note.slice(0,100)}]});
   closeDlg();render();
  }catch(e){btn.disabled=false;btn.textContent='Simpan Produksi';alert(outOk?'Bahan sudah dipotong, tetapi stok produk jadi belum bertambah: '+e.message+'\n\nTambahkan stok produk jadi manual lewat + Stok, jangan ulang produksinya.':'Gagal menyimpan: '+e.message)}
 }
