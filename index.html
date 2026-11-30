@@ -161,6 +161,11 @@ tr.ft td{font-weight:800;border-top:2px solid var(--bd);background:var(--soft)}
 .rh-r:last-child{border-bottom:0}.rh-r small{color:var(--mut)}.rh-r b{text-align:right}
 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 
+.plan{position:relative;width:100%;aspect-ratio:16/10;border:2px dashed var(--bd);border-radius:14px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(128,128,128,.08) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(128,128,128,.08) 23px 24px);overflow:hidden}
+.ptab{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:2px solid var(--ok);background:var(--card);color:inherit;border-radius:10px;padding:2px;overflow:hidden;font-size:clamp(10px,1.5vw,15px);line-height:1.15;text-align:center;box-shadow:var(--sh);cursor:pointer;min-width:0}
+.ptab b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptab small{font-size:.8em;opacity:.85}
+.ptab.rd{border-radius:50%}.ptab.occ{border-color:var(--warn);background:linear-gradient(180deg,#fff8e8,var(--card))}.ptab.sel{outline:3px solid var(--pri,#2457f5)}
+[data-theme=dark] .ptab.occ{background:linear-gradient(180deg,#2a2210,var(--card))}
 </style>
 <style id="modern">
 :root{--bg:#f4f6fc;--sh:0 1px 2px rgba(16,28,72,.04),0 10px 32px rgba(16,28,72,.07);--side:linear-gradient(185deg,#2457f5 0%,#1637a8 55%,#0d2160 100%)}
@@ -508,7 +513,7 @@ const NAV_ALL=[
  ['Karyawan','user',[['karyawan','Data Karyawan','staff','D'],['komisi','Komisi','tag','L'],['lapabsen','Laporan Absensi','clock','L'],['gaji','Penggajian','gaji','T']]],
  ['Pelanggan','users',[['pelanggan','Pelanggan','users','D']]],
  ['Promosi','gift',[['mpromo','Diskon & Promo','tag','P']]],
- ['Pengaturan','gear',[['moutlet','Outlet & Struk','store','P'],['mbayar','Biaya & Metode Bayar','wallet','P'],['mstaf','Akun Kasir','user','P'],['mhak','Hak Akses','user','P'],['mperkasir','Hak Akses Kasir','user','P'],['mbostaf','Akun Backoffice','user','P'],['mkeamanan','Keamanan','user','P']]]
+ ['Pengaturan','gear',[['moutlet','Outlet & Struk','store','P'],['mdenah','Denah Meja','store','P'],['mbayar','Biaya & Metode Bayar','wallet','P'],['mstaf','Akun Kasir','user','P'],['mhak','Hak Akses','user','P'],['mperkasir','Hak Akses Kasir','user','P'],['mbostaf','Akun Backoffice','user','P'],['mkeamanan','Keamanan','user','P']]]
 ];
 const NAV=(OWNER?NAV_ALL.map(([g,gi,l])=>[g,gi,l.filter(x=>OWN_OK.includes(x[0]))]).filter(x=>x[2].length):NAV_ALL).map(([g,gi,l])=>[g,gi,l]);
 let NAVOPEN={};try{NAVOPEN=JSON.parse(localStorage.getItem('twinsbo_nav')||'{}')||{}}catch(e){}
@@ -559,7 +564,7 @@ function mmGo(k){if(isLocked(k)){mmClose();upsell(k);return}MM=-1;MQ='';go(k)}
 const TITLE={lapubah:['Ubah Metode Bayar','Nota yang metode pembayarannya diganti setelah dibayar: siapa, kapan, dan alasannya'],lapabsen:['Laporan Absensi','Kehadiran karyawan, jam masuk dan pulang, beserta foto selfie'],lapbanding:['Perbandingan Periode','Bandingkan dua periode: penjualan, laba, kategori, dan produk'],lapjualgd:['Penjualan per Gudang','Penjualan dan laba dari tiap gudang'],lapputar:['Perputaran Stok','Seberapa cepat stok terjual dan berapa hari stok bertahan'],lapdead:['Barang Tidak Laku','Stok yang mengendap dan tidak terjual'],opname:['Stok Opname','Hitung stok fisik dan koreksi selisih dengan sistem'],laprefund:['Laporan Refund','Pengembalian barang dan uang, alasan, serta yang menyetujui'],lapdiskon:['Laporan Diskon','Diskon, promo, voucher, dan komplimen yang diberikan'],home:['Beranda','Pilih menu yang ingin dibuka'],lapgudang:['Laporan Gudang','Stok dan nilai persediaan di setiap gudang'],lapmutasi:['Mutasi Stok','Perpindahan stok antar gudang'],lapkartu:['Laporan Stok','Stok awal, masuk, keluar, dan stok akhir per barang'],ring:['Ringkasan','Gambaran umum penjualan dan keuangan'],lappen:['Laporan Penjualan','Metode pembayaran, kategori, varian, dan topping'],analisa:['Analisa Bisnis','Tren, margin, dan sorotan performa'],rsum:['Ringkasan Penjualan','Pendapatan, promo, pengembalian, dan laba kotor'],detail:['Detail Penjualan','Rincian setiap nota dan item yang terjual'],produk:['Penjualan per Produk','Performa tiap produk'],kasir:['Penjualan per Kasir','Kinerja masing-masing kasir'],pkasir:['Produk per Kasir','Produk apa saja yang dijual tiap kasir'],shift:['Laporan Shift','Buka-tutup kasir, rekonsiliasi kas, dan presensi'],cash:['Kas Masuk & Keluar','Pengeluaran operasional dan uang masuk lain'],arus:['Arus Kas & Rekening','Mutasi uang masuk dan keluar per rekening, seperti rekening koran'],
  pemasok:['Pemasok','Daftar pemasok dan laporan pembelian per pemasok'],fakturbeli:['Faktur Pembelian','Pembelian dari pemasok, hutang, dan pelunasan'],hutang:['Laporan Hutang','Umur hutang, kartu hutang per pemasok, dan riwayat pembayaran'],coa:['Daftar Akun (COA)','Bagan akun dan saldo tiap akun'],plglap:['Penjualan per Pelanggan','Total pembelian, laba, dan produk tiap pelanggan'],fakturjual:['Faktur Penjualan','Penjualan tempo ke pelanggan, piutang, dan penerimaan'],piutang:['Laporan Piutang','Umur piutang, kartu piutang, dan penerimaan'],jurnal:['Jurnal Umum','Jurnal otomatis dari penjualan, pembelian, kas, dan gaji'],buku:['Buku Besar','Mutasi dan saldo berjalan per akun'],lapkeu:['Laporan Keuangan','Neraca saldo, laba rugi, dan neraca'],
  karyawan:['Data Karyawan','Karyawan yang melayani di kasir, gaji pokok, dan keikutsertaan komisi'],komisi:['Komisi','Komisi penjualan, bertingkat dan dibagi bersama oleh yang melayani'],gaji:['Penggajian','Gaji bulanan, tunjangan, komisi, bonus, potongan, dan slip'],
- pelanggan:['Pelanggan','Data pelanggan, harga spesial, dan penjualan per pelanggan'],mbayar:['Biaya & Metode Bayar','Tambah metode bayar, potongan MDR, dan potongan platform online'],mstaf:['Akun Kasir','Akun login kasir: nama, peran, dan PIN. Sama dengan menu Staf di kasir'],jasa:['Order Jasa','Order layanan dari kasir beserta status pengerjaan dan pembayarannya'],mkat:['Kategori','Urutan, nama, dan daftar kategori produk'],mpaket:['Paket','Jual beberapa item sekaligus dengan satu harga; stok dan HPP mengikuti isinya'],monline:['Harga Online','Harga atau markup tiap produk untuk ShopeeFood, GrabFood, dan GoFood'],kasirweb:['Kasir Web (Remote)','Buka aplikasi kasir di browser untuk transaksi dari jauh, tanpa cetak struk'],beban:['Beban & Biaya','Catat beban dulu (belum dibayar), lalu lunasi lewat menu Pembayaran'],bayar:['Pembayaran (Gaji & Beban)','Bayar gaji dan beban yang sudah dicatat, dari rekening kas atau bank'],aset:['Aset & Biaya di Muka','Aset tetap dengan penyusutan otomatis, serta sewa dan biaya yang dibayar di muka'],lappajak:['Laporan Pajak','Pajak dan service charge yang dipungut, sudah disetor, dan belum disetor'],lapstok:['Laporan Persediaan','Nilai stok barang jadi, bahan baku, dan setengah jadi, dicocokkan dengan pembukuan'],mproduk:['Produk & Stok','Tambah, ubah, dan isi stok produk'],mstok:['Riwayat Stok','Catatan stok masuk dan penyesuaian'],mexp:['Expired','Batch yang sudah dan akan kedaluwarsa'],mpromo:['Diskon & Promo','Promo otomatis, voucher, dan poin pelanggan yang ikut ke kasir'],moutlet:['Outlet & Struk','Info outlet dan tampilan struk'],pesanan:['Pesanan & DP','Pesanan dengan uang muka dari kasir, sisa tagihan, dan pelunasan'],rekening:['Rekening & Akun Kas','Daftar rekening, saldo awal, dan penjualan masuk ke rekening mana'],mkeamanan:['Keamanan','Keluar otomatis saat back office tidak dipakai']};
+ pelanggan:['Pelanggan','Data pelanggan, harga spesial, dan penjualan per pelanggan'],mbayar:['Biaya & Metode Bayar','Tambah metode bayar, potongan MDR, dan potongan platform online'],mstaf:['Akun Kasir','Akun login kasir: nama, peran, dan PIN. Sama dengan menu Staf di kasir'],jasa:['Order Jasa','Order layanan dari kasir beserta status pengerjaan dan pembayarannya'],mkat:['Kategori','Urutan, nama, dan daftar kategori produk'],mpaket:['Paket','Jual beberapa item sekaligus dengan satu harga; stok dan HPP mengikuti isinya'],monline:['Harga Online','Harga atau markup tiap produk untuk ShopeeFood, GrabFood, dan GoFood'],kasirweb:['Kasir Web (Remote)','Buka aplikasi kasir di browser untuk transaksi dari jauh, tanpa cetak struk'],beban:['Beban & Biaya','Catat beban dulu (belum dibayar), lalu lunasi lewat menu Pembayaran'],bayar:['Pembayaran (Gaji & Beban)','Bayar gaji dan beban yang sudah dicatat, dari rekening kas atau bank'],aset:['Aset & Biaya di Muka','Aset tetap dengan penyusutan otomatis, serta sewa dan biaya yang dibayar di muka'],lappajak:['Laporan Pajak','Pajak dan service charge yang dipungut, sudah disetor, dan belum disetor'],lapstok:['Laporan Persediaan','Nilai stok barang jadi, bahan baku, dan setengah jadi, dicocokkan dengan pembukuan'],mproduk:['Produk & Stok','Tambah, ubah, dan isi stok produk'],mstok:['Riwayat Stok','Catatan stok masuk dan penyesuaian'],mexp:['Expired','Batch yang sudah dan akan kedaluwarsa'],mpromo:['Diskon & Promo','Promo otomatis, voucher, dan poin pelanggan yang ikut ke kasir'],moutlet:['Outlet & Struk','Info outlet dan tampilan struk'],pesanan:['Pesanan & DP','Pesanan dengan uang muka dari kasir, sisa tagihan, dan pelunasan'],rekening:['Rekening & Akun Kas','Daftar rekening, saldo awal, dan penjualan masuk ke rekening mana'],mkeamanan:['Keamanan','Keluar otomatis saat back office tidak dipakai'],mdenah:['Denah Meja','Atur posisi meja seperti ruangan sungguhan, tampil di kasir dan HP pelayan']};
 if(OWNER){
  const _no=()=>{alert('Aplikasi owner hanya untuk melihat laporan. Unduh, cetak, dan ubah data dinonaktifkan.')};
  csv=_no;csvRaw=_no;bkSave=_no;xlsSave=_no;window.print=_no;
@@ -569,7 +574,7 @@ if(OWNER){
  const _r=render;render=function(){_r.apply(this,arguments);clean()};
  const _d=dlg;dlg=function(){_d.apply(this,arguments);clean()};
 }
-const MG=['home','lapbanding','lapputar','lapdead','opname','lapgudang','lapstok','mkat','monline','mpaket','mproduk','mstok','mexp','mpromo','moutlet','mbayar','mstaf','karyawan','komisi','gaji','rekening','mkeamanan','pelanggan','pemasok'];
+const MG=['home','lapbanding','lapputar','lapdead','opname','lapgudang','lapstok','mkat','monline','mpaket','mproduk','mstok','mexp','mpromo','moutlet','mbayar','mstaf','karyawan','komisi','gaji','rekening','mkeamanan','mdenah','pelanggan','pemasok'];
 
 /* Isi dengan URL Web App (Apps Script) agar login hanya perlu PIN. Kosongkan = URL diminta sekali di layar login. */
 const API_URL='';
@@ -942,7 +947,7 @@ function render(){
   return;
  }
  CUR=calc();
- const V={lapabsen:vLapAbsen,lapbanding:vLapBanding,lapjualgd:vLapJualGd,lapputar:vLapPutar,lapdead:vLapDead,opname:vOpname,laprefund:vLapRefund,lapubah:vLapUbah,lapdiskon:vLapDiskon,home:vHome,lapgudang:vLapGudang,lapmutasi:vLapMutasi,lapkartu:vLapKartu,ring:vRing,lappen:vLapPen,rsum:vRsum,analisa:vAnalisa,detail:vDetail,produk:vProduk,kasir:vKasir,pkasir:vPKasir,shift:vShift,cash:vCash,arus:vArus,pelanggan:vPelanggan,pemasok:vPemasok,fakturbeli:vFakturBeli,hutang:vHutang,coa:vCoa,plglap:vPlgLap,fakturjual:vFakturJual,piutang:vPiutang,jurnal:vJurnal,buku:vBuku,lapkeu:vLapKeu,karyawan:vKaryawan,komisi:vKomisi,gaji:vGaji,mproduk:()=>pmView('jual'),mbahan:()=>pmView('bahan'),mresep:()=>pmView('resep'),mgudang:vGudang,lapstok:vLapStok,lappajak:vLapPajak,aset:vAset,beban:vBeban,bayar:vBayar,kasirweb:vKasirWeb,mkat:katHtml,monline:onlHtml,mpaket:pktHtml,mstok:vMStok,mexp:vMExp,mpromo:vMPromo,moutlet:vMOutlet,rekening:vRekening,mkeamanan:vMKeamanan,pesanan:vPesanan,jasa:vJasa,mstaf:vStaf,mbayar:vMBayar,penawaran:()=>dcPage('s','qt'),sjalan:()=>dcPage('s','sj'),pbeli:()=>dcPage('b','po'),tbarang:()=>dcPage('b','gr'),mhak:akCard,mperkasir:vPerKasir,mbostaf:vBoStaf};
+ const V={lapabsen:vLapAbsen,lapbanding:vLapBanding,lapjualgd:vLapJualGd,lapputar:vLapPutar,lapdead:vLapDead,opname:vOpname,laprefund:vLapRefund,lapubah:vLapUbah,lapdiskon:vLapDiskon,home:vHome,lapgudang:vLapGudang,lapmutasi:vLapMutasi,lapkartu:vLapKartu,ring:vRing,lappen:vLapPen,rsum:vRsum,analisa:vAnalisa,detail:vDetail,produk:vProduk,kasir:vKasir,pkasir:vPKasir,shift:vShift,cash:vCash,arus:vArus,pelanggan:vPelanggan,pemasok:vPemasok,fakturbeli:vFakturBeli,hutang:vHutang,coa:vCoa,plglap:vPlgLap,fakturjual:vFakturJual,piutang:vPiutang,jurnal:vJurnal,buku:vBuku,lapkeu:vLapKeu,karyawan:vKaryawan,komisi:vKomisi,gaji:vGaji,mproduk:()=>pmView('jual'),mbahan:()=>pmView('bahan'),mresep:()=>pmView('resep'),mgudang:vGudang,lapstok:vLapStok,lappajak:vLapPajak,aset:vAset,beban:vBeban,bayar:vBayar,kasirweb:vKasirWeb,mkat:katHtml,monline:onlHtml,mpaket:pktHtml,mstok:vMStok,mexp:vMExp,mpromo:vMPromo,moutlet:vMOutlet,rekening:vRekening,mkeamanan:vMKeamanan,mdenah:vMDenah,pesanan:vPesanan,jasa:vJasa,mstaf:vStaf,mbayar:vMBayar,penawaran:()=>dcPage('s','qt'),sjalan:()=>dcPage('s','sj'),pbeli:()=>dcPage('b','po'),tbarang:()=>dcPage('b','gr'),mhak:akCard,mperkasir:vPerKasir,mbostaf:vBoStaf};
  if(OWNER&&!OWN_OK.includes(tab))tab='ring';
  if(D&&isLocked(tab))tab='ring';
  if(D&&!canTab(tab))tab=akFirst();
@@ -2981,6 +2986,39 @@ function psView(id){
  <div class="acts2"><button class="btn" onclick="closeDlg()">Tutup</button></div>`,true);
 }
 function psCsv(){csv('Pesanan-DP',[['No','Pelanggan','WA','Dibuat','Ambil','Total','DP','Sisa','Status','Nota'],...psRows().map(q=>[q.no,q.name,q.wa||'',fmtDT(q.ts),q.pickup||'',q.total,psDpB(q),q.status==='open'?Math.max(0,q.total-psDpB(q)):0,(PSB[q.status]||['-'])[0],q.txNo||''])])}
+const dnDim=r=>{const u=7*(+r.sz||2);return r.s==='rc'?{w:u*1.8,h:u*1.6}:{w:u,h:u*1.6}};
+let DNP=null;
+const dnSt=()=>{if(!DNP)DNP={lay:JSON.parse(JSON.stringify((D.outlet||{}).tableLayout||{})),area:null,sel:''};return DNP};
+function vMDenah(){
+ const o=D.outlet||{},tb=o.tables||[];
+ if(!tb.length||o.tableMode===false)return`<div class="card"><h4>Denah Meja</h4><p>Aktifkan mode meja dan isi daftar meja dulu di menu Outlet &amp; Struk.</p></div>`;
+ const d=dnSt(),ar=o.tableArea||{},A=[...new Set(tb.map(n=>ar[n]||''))];
+ if(d.area===null||!A.includes(d.area))d.area=A[0];
+ return`<div class="card"><h4>Denah Meja</h4><p>Geser meja ke posisi seperti ruangan Anda. Tiap area punya denah sendiri. Setelah disimpan, denah tampil di kasir dan HP pelayan.</p>
+ ${A.length>1||A[0]?`<div class="tool">${A.map(a=>`<button class="btn ${d.area===a?'on':''}" data-a="${esc(a)}" onclick="dnArea(this.dataset.a)">${esc(a||'Lainnya')}</button>`).join('')}</div>`:''}
+ <div id="dn_w">${dnBody()}</div>
+ <div class="acts2" style="margin-top:12px"><button class="btn pri" onclick="dnSave(this)">Simpan Denah</button></div></div>`;
+}
+function dnBody(){
+ const o=D.outlet||{},ar=o.tableArea||{},d=dnSt(),ts=(o.tables||[]).filter(n=>(ar[n]||'')===d.area),pl=ts.filter(n=>d.lay[n]),un=ts.filter(n=>!d.lay[n]),sel=d.sel&&d.lay[d.sel]&&ts.includes(d.sel)?d.sel:'';
+ return`<div class="plan" id="dn_cv" style="touch-action:none;max-width:860px">${pl.map(n=>{const r=d.lay[n],m=dnDim(r);return`<div class="ptab ${r.s==='rd'?'rd':''} ${n===sel?'sel':''}" data-n="${esc(n)}" style="left:${r.x}%;top:${r.y}%;width:${m.w}%;height:${m.h}%;touch-action:none;cursor:grab" onpointerdown="dnDown(event,this)"><b>${esc(n)}</b></div>`}).join('')}</div>
+ ${un.length?`<div class="mut" style="margin:10px 0 4px">Belum ditempatkan, ketuk untuk menaruh di denah:</div><div class="tool">${un.map(n=>`<button class="btn sm" data-n="${esc(n)}" onclick="dnPlace(this.dataset.n)">+ ${esc(n)}</button>`).join('')}</div>`:''}
+ ${sel?`<div class="card" style="margin-top:10px;padding:12px"><b>${esc(sel)}</b> <span class="mut">bentuk dan ukuran</span><div class="tool" style="margin-top:8px">${[['sq','Persegi'],['rd','Bulat'],['rc','Panjang']].map(([k,l])=>`<button class="btn sm ${(d.lay[sel].s||'sq')===k?'on':''}" onclick="dnSet('s','${k}')">${l}</button>`).join('')}${[[1,'Kecil'],[2,'Sedang'],[3,'Besar']].map(([k,l])=>`<button class="btn sm ${(+d.lay[sel].sz||2)===k?'on':''}" onclick="dnSet('sz',${k})">${l}</button>`).join('')}<button class="btn sm del" onclick="dnRemove()">Lepas dari denah</button></div></div>`:`<div class="mut" style="margin-top:10px;font-size:13px">${pl.length?'Ketuk meja untuk mengubah bentuk dan ukurannya.':''}</div>`}`;
+}
+const dnPaint=()=>{const w=$('#dn_w');if(w)w.innerHTML=dnBody()};
+function dnArea(a){const d=dnSt();d.area=a;d.sel='';render()}
+function dnPlace(n){const d=dnSt(),ar=(D.outlet||{}).tableArea||{},k=Object.keys(d.lay).filter(x=>(ar[x]||'')===(ar[n]||'')).length,m=dnDim({sz:2});d.lay[n]={x:Math.min(100-m.w,4+(k%6)*(m.w+3)),y:Math.min(100-m.h,4+Math.floor(k/6)*(m.h+4)),s:'sq',sz:2};d.sel=n;dnPaint()}
+function dnSet(k,v){const d=dnSt(),r=d.lay[d.sel];if(!r)return;r[k]=v;const m=dnDim(r);r.x=Math.max(0,Math.min(100-m.w,r.x));r.y=Math.max(0,Math.min(100-m.h,r.y));dnPaint()}
+function dnRemove(){const d=dnSt();delete d.lay[d.sel];d.sel='';dnPaint()}
+function dnDown(e,el){
+ const d=dnSt(),n=el.dataset.n,cv=$('#dn_cv'),r=d.lay[n];if(!r||!cv)return;
+ d.sel=n;const b=cv.getBoundingClientRect(),m=dnDim(r),ox=(e.clientX-b.left)/b.width*100-r.x,oy=(e.clientY-b.top)/b.height*100-r.y;
+ try{el.setPointerCapture(e.pointerId)}catch(_){}
+ const mv=ev=>{r.x=Math.max(0,Math.min(100-m.w,Math.round((ev.clientX-b.left)/b.width*100-ox)));r.y=Math.max(0,Math.min(100-m.h,Math.round((ev.clientY-b.top)/b.height*100-oy)));el.style.left=r.x+'%';el.style.top=r.y+'%'};
+ const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);dnPaint()};
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+}
+function dnSave(btn){const o=D.outlet||{},d=dnSt(),lay={};(o.tables||[]).forEach(n=>{if(d.lay[n])lay[n]=d.lay[n]});safe(async()=>{await push('outlet',{...o,tableLayout:lay,mts:Date.now()});DNP=null},btn)}
 function vMKeamanan(){
  return`<div class="card"><h4>Keamanan Sesi</h4><p>Keluar otomatis bila back office tidak dipakai (berlaku untuk perangkat ini)</p><div class="tool"><select onchange="setIdle(this.value)">${[[15,'15 menit'],[30,'30 menit'],[60,'1 jam'],[120,'2 jam'],[0,'Nonaktif']].map(([v,l])=>`<option value="${v}" ${idleMin()===v?'selected':''}>${l}</option>`).join('')}</select><span class="mut" id="idle_ok"></span></div></div>
   <div class="card" style="margin-top:16px"><h4>Order Tersimpan</h4><p>Atur apakah order yang sudah disimpan (open bill) boleh dihapus langsung oleh kasir. Berlaku di semua kasir setelah sinkronisasi.</p>
@@ -3024,7 +3062,7 @@ const BRC_DEF=()=>({hdr:[{t:'{nama}',s:'n',a:'c'},{t:'{alamat}',s:'n',a:'c'},{t:
 function outletExtra(o){
  return`<div class="two" style="margin-top:16px"><div class="card"><h4>Meja</h4><p>Sama dengan pengaturan Pajak &amp; Meja di kasir; perubahan terbaru di salah satu sisi dipakai di kedua sisi</p>
  ${chk('o_tbm','Pakai mode meja (Dine In dengan nomor meja)',o.tableMode!==false)}
- <label>Daftar meja (pisahkan dengan koma)</label><textarea id="o_tbl" rows="3" placeholder="Meja 1, Meja 2, Meja 3">${esc((o.tables||[]).join(', '))}</textarea>
+ <label>Daftar meja (pisahkan dengan koma)</label><textarea id="o_tbl" rows="5" placeholder="Lantai 1: Meja 1, Meja 2&#10;Lantai 2: Meja 3, Meja 4&#10;Outdoor: Teras 1, Teras 2">${esc(fmtMeja(o.tables||[],o.tableArea))}</textarea><div class="hint">Mau dikelompokkan? Tulis satu baris per area, diawali nama area dan titik dua, misalnya <b>Outdoor: Teras 1, Teras 2</b>. Tanpa titik dua = tanpa area.</div>
  <button class="btn pri" style="width:100%;margin-top:12px" onclick="saveTables(this)">Simpan Meja</button></div>
  <div class="card"><h4>Desain Struk Kasir</h4><p>Dipakai kasir untuk mencetak struk. Token: {nama} {alamat} {wa} {footer}</p>
  <label>Baris atas</label><div id="bc_h"></div><button class="btn sm" onclick="brcAdd('hdr')">+ Tambah baris</button>
@@ -3045,7 +3083,9 @@ function brcAdd(k){if(BRC[k].length>=8){alert('Maksimal 8 baris');return}BRC[k].
 function brcDel(k,i){BRC[k].splice(i,1);brcRender()}
 function brcMv(k,i,d){const j=i+d,a=BRC[k];if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];brcRender()}
 function saveStrukRc(btn){safe(()=>push('outlet',{...(D.outlet||{}),rc:{hdr:BRC.hdr.map(l=>({t:String(l.t||'').slice(0,80),s:l.s,a:l.a})),ftr:BRC.ftr.map(l=>({t:String(l.t||'').slice(0,80),s:l.s,a:l.a})),cashier:!!BRC.cashier,type:!!BRC.type,totalBold:!!BRC.totalBold},footer:v('bc_foot').trim().slice(0,120),rts:Date.now()}),btn)}
-function saveTables(btn){const list=[...new Set(v('o_tbl').split(',').map(x=>x.trim()).filter(Boolean))].slice(0,200),on=ck('o_tbm');if(on&&!list.length){alert('Isi minimal satu meja, atau matikan mode meja');return}safe(()=>push('outlet',{...(D.outlet||{}),tableMode:on,tables:list,mts:Date.now()}),btn)}
+function parseMeja(t){const list=[],area={};String(t||'').split(/\n/).forEach(ln=>{let a='',b=ln;const i=ln.indexOf(':');if(i>0){a=ln.slice(0,i).trim().slice(0,30);b=ln.slice(i+1)}b.split(',').map(x=>x.trim().slice(0,30)).filter(Boolean).forEach(n=>{if(!list.includes(n)){list.push(n);if(a)area[n]=a}})});return{list:list.slice(0,200),area}}
+function fmtMeja(list,area){area=area||{};const g=new Map();(list||[]).forEach(n=>{const a=area[n]||'';(g.get(a)||g.set(a,[]).get(a)).push(n)});if(g.size<=1&&!(g.size===1&&[...g.keys()][0]))return(list||[]).join(', ');return[...g].map(([a,l])=>(a?a+': ':'')+l.join(', ')).join('\n')}
+function saveTables(btn){const pm=parseMeja(v('o_tbl')),list=pm.list,on=ck('o_tbm');if(on&&!list.length){alert('Isi minimal satu meja, atau matikan mode meja');return}safe(()=>push('outlet',{...(D.outlet||{}),tableMode:on,tables:list,tableArea:pm.area,mts:Date.now()}),btn)}
 function prevStruk(){
  const e=$('#strk');if(!e)return;const W=v('r_w')==='80'?42:32,line='-'.repeat(W);
  const ctr=s=>s?(' '.repeat(Math.max(0,Math.floor((W-s.length)/2)))+s):'';
@@ -4174,7 +4214,7 @@ function repPrint(){
  <p style="margin-top:20px"><button onclick="print()">Cetak / Simpan PDF</button></p>`);
  w.document.close();w.focus();setTimeout(()=>w.print(),400);
 }
-const NOPDF=['home','mperkasir','mbostaf','mstaf','mkeamanan','moutlet','mbayar','mpromo','mkat','monline','mpaket'];
+const NOPDF=['home','mperkasir','mbostaf','mstaf','mkeamanan','mdenah','moutlet','mbayar','mpromo','mkat','monline','mpaket'];
 (function(){
  const _r=render;render=function(){_r.apply(this,arguments);try{
   const dataPg=NOPDF.includes(tab)||NAV_ALL.some(g=>g[2].some(x=>x[0]===tab&&(x[3]==='D'||x[3]==='P')));
