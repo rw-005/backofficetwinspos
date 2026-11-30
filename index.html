@@ -2398,7 +2398,7 @@ function ovRow(kind,o,pid){
  o=o||{};const rec=o.recipe||[],own=kind==='v'&&o.rm==='sendiri';
  return`<div class="card ovrow" data-kind="${kind}" style="padding:12px;margin-bottom:10px">
  <div style="display:grid;grid-template-columns:minmax(0,1fr) 96px 96px 34px;gap:6px;align-items:center"><input class="on" maxlength="40" placeholder="Nama" value="${esc(o.name||'')}"><input class="op" type="number" step="any" inputmode="numeric" placeholder="Harga" value="${o.price?o.price:''}"><input class="oc" type="number" step="any" inputmode="numeric" placeholder="Modal" value="${o.cogs?o.cogs:''}"><button class="btn sm del" onclick="this.closest('.ovrow').remove()">✕</button></div>
- ${kind==='v'?`<select class="om" style="margin-top:8px" onchange="ovMode(this)"><option value="ikut">Resep: ikut resep produk</option><option value="sendiri" ${own?'selected':''}>Resep: sendiri (menggantikan resep produk)</option></select>`:''}
+ ${kind==='v'?`<select class="ovm" style="margin-top:8px" onchange="ovMode(this)"><option value="ikut">Resep: ikut resep produk</option><option value="sendiri" ${own?'selected':''}>Resep: sendiri (menggantikan resep produk)</option></select>`:''}
  <div class="orw" style="margin-top:8px;${kind==='v'&&!own?'display:none':''}"><div class="mut" style="font-size:12.5px;margin-bottom:6px">${kind==='v'?'Semua bahan untuk 1 porsi varian ini':'Bahan tambahan yang terpakai setiap topping ini dipilih'}</div><div class="orec">${rec.map(r=>ovRecRow(r,pid)).join('')}</div><button class="btn sm" onclick="ovRecAdd(this,'${pid}')">+ Tambah bahan</button><div class="hint orc"></div></div></div>`;
 }
 function ovMode(sel){const w=sel.closest('.ovrow').querySelector('.orw');w.style.display=sel.value==='sendiri'?'':'none';ovCost()}
@@ -2431,7 +2431,7 @@ function ovRead(kind,what){
   seen[name.toLowerCase()]=1;
   const o={name:name,price:Math.round(price),cogs:Math.round(cogs)},rc=ovRecs(r);
   if(rc.length)o.recipe=rc;
-  if(kind==='v'&&r.querySelector('.om').value==='sendiri'&&rc.length)o.rm='sendiri';
+  if(kind==='v'&&r.querySelector('.ovm').value==='sendiri'&&rc.length)o.rm='sendiri';
   out.push(o);
  }
  return{list:out};
@@ -2441,7 +2441,7 @@ function ovSave(id,btn){
  const vs=ovRead('v','varian');if(vs.err){alert(vs.err);return}
  const ts=ovRead('t','topping');if(ts.err){alert(ts.err);return}
  const sel=$('#ov_mode').value==='abs';
- if($('#ov_v').querySelectorAll('.om').length&&[...$('#ov_v').querySelectorAll('.ovrow')].some(r=>r.querySelector('.om').value==='sendiri'&&!ovRecs(r).length)&&!confirm('Ada varian bermode "resep sendiri" tanpa bahan. Varian itu akan memakai resep produk. Lanjut simpan?'))return;
+ if($('#ov_v').querySelectorAll('.ovm').length&&[...$('#ov_v').querySelectorAll('.ovrow')].some(r=>r.querySelector('.ovm').value==='sendiri'&&!ovRecs(r).length)&&!confirm('Ada varian bermode "resep sendiri" tanpa bahan. Varian itu akan memakai resep produk. Lanjut simpan?'))return;
  safe(()=>pushPost('product',{id:id,name:p.name,variants:vs.list,toppings:ts.list,vabs:sel}),btn);
 }
 
