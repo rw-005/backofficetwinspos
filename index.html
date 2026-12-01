@@ -166,6 +166,16 @@ tr.ft td{font-weight:800;border-top:2px solid var(--bd);background:var(--soft)}
 .ptab b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptab small{font-size:.8em;opacity:.85}
 .ptab.rd{border-radius:50%}.ptab.occ{border-color:var(--warn);background:linear-gradient(180deg,#fff8e8,var(--card))}.ptab.sel{outline:3px solid var(--pri,#2457f5)}
 [data-theme=dark] .ptab.occ{background:linear-gradient(180deg,#2a2210,var(--card))}
+
+.cfmov{position:fixed;inset:0;z-index:100000;background:rgba(10,20,50,.5);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;animation:cfmf .12s ease}
+@keyframes cfmf{from{opacity:0}to{opacity:1}}
+.cfmc{background:var(--card,#fff);color:var(--tx,#1b2540);width:min(400px,100%);border-radius:18px;padding:24px 22px 18px;box-shadow:0 20px 60px rgba(10,20,60,.35);text-align:center}
+.cfmi{width:52px;height:52px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:26px;font-weight:700;background:rgba(36,87,245,.12);color:#2457f5}
+.cfmi.bad{background:rgba(229,57,53,.12);color:#e53935}
+.cfmm{font-size:16px;line-height:1.45;margin-bottom:16px;word-break:break-word}
+.cfmin{width:100%;height:46px;border:1px solid var(--bd,#d5dbe8);border-radius:12px;padding:0 14px;font-size:16px;margin-bottom:16px;background:transparent;color:inherit;box-sizing:border-box}
+.cfma{display:flex;gap:10px}.cfma .btn{flex:1;height:46px;justify-content:center;font-size:15px}
+.cfmov .btn.bad{background:#e53935;border-color:#e53935;color:#fff}
 </style>
 <style id="modern">
 :root{--bg:#f4f6fc;--sh:0 1px 2px rgba(16,28,72,.04),0 10px 32px rgba(16,28,72,.07);--side:linear-gradient(185deg,#2457f5 0%,#1637a8 55%,#0d2160 100%)}
@@ -1804,7 +1814,7 @@ function saveCf(id,tp,btn){
  const ts=old&&dk(old.ts)===d?old.ts:(d===dk(Date.now())?Date.now():new Date(d+'T12:00').getTime());
  safe(()=>push('cf',{id:id||'cf'+Date.now().toString(36),ts,type:tp,acc:v('c_acc'),to:tp==='tf'?v('c_to'):'',cat:tp==='tf'?'Transfer':(v('c_cat').trim()||(v('c_acct')&&jBuild().meta[v('c_acct')]?jBuild().meta[v('c_acct')].name:'Lainnya')),acct:tp==='tf'?'':v('c_acct'),amount:amt,sub:tp==='tf'?'':v('c_sub').trim(),note:v('c_note').trim(),nonop:tp==='out'&&ck('c_nop'),by:cfg.nm||''}),btn);
 }
-function delCf(id){if(confirm('Hapus catatan ini?'))safe(()=>push('cf_del',{id}))}
+async function delCf(id){if(await cfm('Hapus catatan ini?'))safe(()=>push('cf_del',{id}))}
 function rkDlg(){
  const l=BANKS();
  dlg(`<h3>Rekening & Akun Kas</h3><div class="mut" style="margin-bottom:10px">Contoh: Kas Kasir (tunai), Penampung QRIS/EDC (belum cair), BCA 1234567890.</div>
@@ -1820,9 +1830,9 @@ function saveRk(id,btn){
  const name=v('b_name').trim();if(!name){alert('Isi nama rekening');return}
  safe(()=>push('bank',{id:id||'bk'+Date.now().toString(36),name,type:v('b_type'),no:v('b_no').trim(),open:+v('b_open')||0,openDate:v('b_od')||dk(Date.now()),active:ck('b_ac')}),btn);
 }
-function delRk(id){
+async function delRk(id){
  if(CFS().some(x=>x.acc===id||x.to===id)||Object.values(CMAP()).includes(id)){alert('Rekening ini sudah dipakai. Matikan saja “Rekening aktif” agar riwayatnya tetap aman.');return}
- if(confirm('Hapus rekening ini?'))safe(()=>push('bank_del',{id}));
+ if(await cfm('Hapus rekening ini?'))safe(()=>push('bank_del',{id}));
 }
 function mapDlg(){
  const bk=BANKS().filter(x=>x.active!==false);
@@ -2012,8 +2022,8 @@ function billSave(id,btn){
  const i=list.findIndex(x=>x.id===id);if(i>=0)list[i]=rec;else list.push(rec);
  safe(()=>push('akun',{...ak,bills:list}),btn);
 }
-function billDel(id,btn){
- if(!confirm('Hapus beban ini? Jurnalnya ikut hilang.'))return;
+async function billDel(id,btn){
+ if(!await cfm('Hapus beban ini? Jurnalnya ikut hilang.'))return;
  const ak=AKUN();safe(()=>push('akun',{...ak,bills:(ak.bills||[]).filter(x=>x.id!==id)}),btn);
 }
 function billPayForm(id){
@@ -2060,8 +2070,8 @@ function asetSave(kind,id,btn){
  const i=list.findIndex(x=>x.id===id);if(i>=0)list[i]=rec;else list.push(rec);
  safe(()=>push('akun',{...ak,assets:list}),btn);
 }
-function asetDel(id,btn){
- if(!confirm('Hapus aset ini? Jurnal pembelian dan penyusutannya ikut hilang.'))return;
+async function asetDel(id,btn){
+ if(!await cfm('Hapus aset ini? Jurnal pembelian dan penyusutannya ikut hilang.'))return;
  const ak=AKUN();safe(()=>push('akun',{...ak,assets:(ak.assets||[]).filter(x=>x.id!==id)}),btn);
 }
 
@@ -2133,16 +2143,16 @@ function gdAdd(btn){
  l.push({id:'g'+Date.now().toString(36).slice(-7),name:n});
  gdDo(()=>gdPush(l),btn);
 }
-function gdRename(id){
+async function gdRename(id){
  const l=gdList().map(x=>({...x})),g=l.find(x=>x.id===id);if(!g)return;
- const n=(prompt('Nama gudang',g.name)||'').trim().slice(0,40);if(!n||n===g.name)return;
+ const n=(await pmt('Nama gudang',g.name)||'').trim().slice(0,40);if(!n||n===g.name)return;
  if(l.some(x=>x.id!==id&&x.name.toLowerCase()===n.toLowerCase())){alert('Nama gudang sudah ada');return}
  g.name=n;gdDo(()=>gdPush(l));
 }
-function gdDel(id){
+async function gdDel(id){
  if(id===BGD)return;
  if((D.products||[]).some(p=>p.trackStock!==false&&Math.abs(gdQty(p,id))>0.0005)){alert('Gudang masih berisi stok. Pindahkan dulu lewat Mutasi stok.');return}
- if(!confirm('Hapus gudang ini?'))return;
+ if(!await cfm('Hapus gudang ini?'))return;
  gdDo(()=>gdPush(gdList().filter(x=>x.id!==id)));
 }
 function gdMutasi(){
@@ -2457,12 +2467,12 @@ function ovRead(kind,what){
  }
  return{list:out};
 }
-function ovSave(id,btn){
+async function ovSave(id,btn){
  const p=D.products.find(x=>x.id===id);if(!p)return;
  const vs=ovRead('v','varian');if(vs.err){alert(vs.err);return}
  const ts=ovRead('t','topping');if(ts.err){alert(ts.err);return}
  const sel=$('#ov_mode').value==='abs';
- if($('#ov_v').querySelectorAll('.ovm').length&&[...$('#ov_v').querySelectorAll('.ovrow')].some(r=>r.querySelector('.ovm').value==='sendiri'&&!ovRecs(r).length)&&!confirm('Ada varian bermode "resep sendiri" tanpa bahan. Varian itu akan memakai resep produk. Lanjut simpan?'))return;
+ if($('#ov_v').querySelectorAll('.ovm').length&&[...$('#ov_v').querySelectorAll('.ovrow')].some(r=>r.querySelector('.ovm').value==='sendiri'&&!ovRecs(r).length)&&!await cfm('Ada varian bermode "resep sendiri" tanpa bahan. Varian itu akan memakai resep produk. Lanjut simpan?'))return;
  safe(()=>pushPost('product',{id:id,name:p.name,variants:vs.list,toppings:ts.list,vabs:sel}),btn);
 }
 
@@ -2496,7 +2506,7 @@ function psDelRun(btn){
   D.products=D.products.filter(p=>!ids.includes(p.id));JC=null;PSEL={};
  },btn);
 }
-function delProd(id){if(confirm('Hapus produk ini dari daftar? Riwayat penjualan lama tetap tersimpan. (Untuk menyembunyikan saja, matikan “Aktif”.)'))safe(()=>push('product_del',{id}))}
+async function delProd(id){if(await cfm('Hapus produk ini dari daftar? Riwayat penjualan lama tetap tersimpan. (Untuk menyembunyikan saja, matikan “Aktif”.)'))safe(()=>push('product_del',{id}))}
 function stockForm(id){
  const p=D.products.find(x=>x.id===id);if(!p)return;
  dlg(`<h3>Atur Stok</h3><div class="mut" style="margin-bottom:6px">${esc(p.name)} · stok sekarang <b>${fq(p.stock||0)} ${esc(p.unit)}</b> · HPP sekarang <b>${rp(p.cogs||0)}</b></div>
@@ -2795,7 +2805,7 @@ function savePromo(id,btn){
  if(days.length===7)days=[];
  safe(()=>push('promo',{id:id||'pr'+Date.now().toString(36),kind:'auto',mode:v('f_mode')==='manual'?'manual':'auto',name:v('f_name').trim(),type,value:val,...(type==='bogo'?{buyQty,freeQty}:{}),...(type==='gift'?{buyQty}:{}),...((type==='gift'||type==='giftspend')?{giftItems:GI.map(g=>({pid:g.pid,qty:g.qty})),repeat:ck('f_rep')}:{}),maxDisc:+v('f_max')||0,minBuy:+v('f_min')||0,start:s,end:e,days,tStart:ts,tEnd:te,scope,cat:scope==='cat'?v('f_cat'):'',productId:scope==='product'?[...PKS][0]:'',productIds:scope==='product'?[...PKS]:[],...(scope==='product'?{exProd:[],exCat:[]}:exOut()),active:ck('f_act')}),btn);
 }
-function delPromo(id){if(confirm('Hapus data ini?'))safe(()=>push('promo_del',{id}))}
+async function delPromo(id){if(await cfm('Hapus data ini?'))safe(()=>push('promo_del',{id}))}
 function voucherForm(id){
  const p=D.promos.find(x=>x.id===id)||{type:'nominal',active:true};
  dlg(`<h3>${id?'Ubah':'Tambah'} Voucher</h3>
@@ -3222,7 +3232,7 @@ function saveEmp(id,btn){
  if(EMP().some(x=>x.id!==id&&nm_(x.name)===nm_(name))){alert('Nama karyawan sudah ada');return}
  safe(()=>push('employee',{id:id||'e'+Date.now().toString(36),name,role:v('e_role').trim(),phone:v('e_phone').trim(),joined:v('e_join'),payType:v('e_pt'),salary:Math.max(0,+v('e_sal')||0),allowance:Math.max(0,+v('e_all')||0),pph:Math.max(0,+v('e_pph')||0),bpjsK:Math.max(0,+v('e_bk')||0),bpjsP:Math.max(0,+v('e_bp')||0),note:v('e_note').trim(),comm:ck('e_cm'),active:ck('e_ac')}),btn);
 }
-function delEmp(id){if(confirm('Hapus karyawan ini? Nota lama tetap menyimpan namanya. (Untuk menyembunyikan dari kasir, cukup matikan “Karyawan aktif”.)'))safe(()=>push('employee_del',{id}))}
+async function delEmp(id){if(await cfm('Hapus karyawan ini? Nota lama tetap menyimpan namanya. (Untuk menyembunyikan dari kasir, cukup matikan “Karyawan aktif”.)'))safe(()=>push('employee_del',{id}))}
 
 /* ---------- Komisi ---------- */
 function monthBar(o,fn){return`<div class="tool"><label style="margin:0">Bulan</label><input type="month" style="max-width:200px;flex:none;min-width:0" value="${o.m}" onchange="${fn}(this.value)"></div>`}
@@ -3308,14 +3318,14 @@ function paySave(id,btn){
  const c=payCalc(e,GJ.m,commAgg(GJ.m),ov);
  safe(()=>push('payroll',payPayload(e,Object.assign(c,{rec:Object.assign({},c.rec,ov)}))),btn);
 }
-function payPost(id){
+async function payPost(id){
  const e=EMP().find(x=>x.id===id);if(!e)return;const c=payCalc(e,GJ.m,commAgg(GJ.m));
- if(!confirm('Catat gaji '+e.name+' '+ymLabel(GJ.m)+' sebesar '+rp(c.total)+'? Dicatat sebagai beban dan hutang gaji (belum dibayar). Angka dikunci.'))return;
+ if(!await cfm('Catat gaji '+e.name+' '+ymLabel(GJ.m)+' sebesar '+rp(c.total)+'? Dicatat sebagai beban dan hutang gaji (belum dibayar). Angka dikunci.'))return;
  safe(()=>push('payroll',payPayload(e,c,{status:'posted',postTs:Date.now()})));
 }
-function payUnpost(id){
+async function payUnpost(id){
  const e=EMP().find(x=>x.id===id);if(!e)return;
- if(!confirm('Batalkan pencatatan gaji '+e.name+'? Beban dan hutang gajinya dihapus dari jurnal, angka dihitung ulang.'))return;
+ if(!await cfm('Batalkan pencatatan gaji '+e.name+'? Beban dan hutang gajinya dihapus dari jurnal, angka dihitung ulang.'))return;
  const r=payRec(e,GJ.m)||{},c=payCalc(e,GJ.m,commAgg(GJ.m),{status:'draft',bonus:r.bonus,deduct:r.deduct,days:r.days,kasbon:r.kasbon,pph:r.pph,bpjsK:r.bpjsK,bpjsP:r.bpjsP});
  safe(()=>push('payroll',payPayload(e,Object.assign(c,{rec:r}),{status:'draft',postTs:0,paidTs:0})));
 }
@@ -3331,9 +3341,9 @@ function payPaidGo(id,btn){
  const e=EMP().find(x=>x.id===id);if(!e)return;const c=payCalc(e,GJ.m,commAgg(GJ.m)),acc=v('pp_acc'),r=c.rec||{};
  safe(()=>push('payroll',payPayload(e,c,{status:'paid',paidTs:Date.now(),payAcc:acc,postTs:r.postTs||Date.now()})),btn);
 }
-function payUnpaid(id){
+async function payUnpaid(id){
  const e=EMP().find(x=>x.id===id);if(!e)return;
- if(!confirm('Batalkan status dibayar? Gaji kembali ke status Dicatat (hutang gaji).'))return;
+ if(!await cfm('Batalkan status dibayar? Gaji kembali ke status Dicatat (hutang gaji).'))return;
  const r=payRec(e,GJ.m)||{},c=payCalc(e,GJ.m,commAgg(GJ.m));
  safe(()=>push('payroll',payPayload(e,Object.assign(c,{rec:r}),{status:'posted',paidTs:0,payAcc:'',postTs:r.postTs||Date.now()})));
 }
@@ -3427,9 +3437,9 @@ function supSave(id,btn){
  if(SUP().some(x=>x.id!==id&&nm_(x.name)===nm_(name))){alert('Nama pemasok sudah ada');return}
  safe(()=>pushPost('supplier',Object.assign({},SUP().find(x=>x.id===id)||{},{id:id||'s'+Date.now().toString(36),name,phone:v('s_tel').trim(),address:v('s_addr').trim(),note:v('s_note').trim(),active:ck('s_act')})),btn);
 }
-function supDel(id){
+async function supDel(id){
  if(PUR().some(f=>f.supplierId===id)){alert('Pemasok ini sudah punya faktur, jadi tidak bisa dihapus. Matikan saja “Pemasok aktif”.');return}
- if(confirm('Hapus pemasok ini?'))safe(()=>push('supplier_del',{id}));
+ if(await cfm('Hapus pemasok ini?'))safe(()=>push('supplier_del',{id}));
 }
 function supDetail(id){
  const s=SUP().find(x=>x.id===id);if(!s)return;const[a,b]=range(),x=supStats(id,a,b),prod={};
@@ -3679,11 +3689,11 @@ function akunNewSave(id,btn){
  }
  safe(()=>push('akun',{...ak,custom:list}),btn);
 }
-function akunNewDel(id,btn){
+async function akunNewDel(id,btn){
  const ak=AKUN(),used=jBuild().ents.some(e=>e.lines.some(l=>l[0]===id));
  if((ak.custom||[]).some(x=>x.parent===id)){alert('Akun ini punya sub akun. Hapus sub akunnya dulu.');return}
  if(used){alert('Akun ini sudah dipakai di jurnal. Lepaskan dulu pemetaannya di Plot Akun.');return}
- if(!confirm('Hapus akun ini?'))return;
+ if(!await cfm('Hapus akun ini?'))return;
  const map={...(ak.map||{})};Object.keys(map).forEach(k=>{if(map[k]===id)delete map[k]});
  safe(()=>push('akun',{...ak,custom:(ak.custom||[]).filter(x=>x.id!==id),map}),btn);
 }
@@ -4034,7 +4044,7 @@ async function sinSave(btn){
  if(mode==='sebagian'&&!(amt>0)){alert('Isi jumlah yang diterima');return}
  if(amt>0&&!acc){alert('Pilih rekening penerima');return}
  const kurang=ck('j_stk')?items.filter(x=>x.trackStock&&(+(D.products.find(p=>p.id===x.pid)||{}).stock||0)<x.qty):[];
- if(kurang.length&&!confirm('Stok tidak cukup untuk: '+kurang.map(x=>x.name).join(', ')+'. Lanjutkan? Stok akan menjadi minus.'))return;
+ if(kurang.length&&!await cfm('Stok tidak cukup untuk: '+kurang.map(x=>x.name).join(', ')+'. Lanjutkan? Stok akan menjadi minus.'))return;
  const rec={id:'fj'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),no,ts:dts(v('j_date')),customerId:cu.id,customerName:cu.name,items:items.map(x=>({pid:x.pid,name:x.name,unit:x.unit,cat:x.cat,cogs:x.cogs,qty:x.qty,price:x.price,...(x.un?{uq:x.uq,un:x.un,uqty:x.uqty,uprice:x.uprice}:{})})),sub:C.sub,disc:C.disc,ship:C.ship,taxPct:C.pct,tax:mode==='komp'?0:C.tax,total:mode==='komp'?0:total,acct:v('j_acct')||'',...(mode==='komp'?{komp:true,kompVal:total}:{}),payments:amt>0?[{ts:Date.now(),amount:amt,acc,method:accName(acc)}]:[],due:v('j_due')?dts(v('j_due')):0,note:v('j_note').trim(),stock:ck('j_stk'),by:cfg.nm||''};
  btn.disabled=true;btn.textContent='Menyimpan…';let stokOk=false;
  try{
@@ -4200,8 +4210,8 @@ async function dcFinish(link,side,rec){
  const ch=dcChain(side,d.base);
  for(const z of ch.docs){if(z.st!=='done')await pushPost('bodoc',Object.assign({},z,{st:'done',inv:rec.no}))}
 }
-async function dcCancel(id){const d=DCDOCS().find(x=>x.id===id);if(!d||!confirm('Batalkan '+d.no+'?'))return;await safe(async()=>{await pushPost('bodoc',Object.assign({},d,{st:'cancel'}));closeDlg();render()})}
-async function dcDel(id){const d=DCDOCS().find(x=>x.id===id);if(!d||!confirm('Hapus '+d.no+' permanen?'))return;await safe(async()=>{await pushPost('bodoc_del',{id});closeDlg();render()})}
+async function dcCancel(id){const d=DCDOCS().find(x=>x.id===id);if(!d||!await cfm('Batalkan '+d.no+'?'))return;await safe(async()=>{await pushPost('bodoc',Object.assign({},d,{st:'cancel'}));closeDlg();render()})}
+async function dcDel(id){const d=DCDOCS().find(x=>x.id===id);if(!d||!await cfm('Hapus '+d.no+' permanen?'))return;await safe(async()=>{await pushPost('bodoc_del',{id});closeDlg();render()})}
 function dcHdrCss(){return'body{font:13px/1.5 Arial,sans-serif;color:#111;margin:28px auto;max-width:760px}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}th{background:#f3f4f6}.r{text-align:right}.b td{font-weight:700;border-top:2px solid #111}.hd{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #111;padding-bottom:10px;margin-bottom:14px}.bx{display:flex;justify-content:space-between;gap:20px}small{color:#555}.sg{display:flex;justify-content:space-around;margin-top:60px;text-align:center}.sg div{width:30%;border-top:1px solid #111;padding-top:4px}@media print{button{display:none}}'}
 function dcPrint(id){
  const d=DCDOCS().find(x=>x.id===id);if(!d)return;const side=d.side,o=D.outlet||{},nm=DCDT[side][d.type][0],sj=d.type==='sj'||d.type==='gr';
@@ -4315,7 +4325,7 @@ async function akPreset(){
  await safe(async()=>{await pushPost('akses',{roles});render()});
 }
 async function akDel(n){
- if(!confirm('Hapus peran “'+n+'”? Akun dengan peran ini kembali ke akses penuh.'))return;
+ if(!await cfm('Hapus peran “'+n+'”? Akun dengan peran ini kembali ke akses penuh.'))return;
  const roles=Object.assign({},(D.akses&&D.akses.roles)||{});delete roles[n];
  await safe(async()=>{await pushPost('akses',{roles});closeDlg();render()});
 }
@@ -4608,10 +4618,10 @@ async function retSave(btn){
   closeDlg();render();
  }catch(e){btn.disabled=false;btn.textContent='Simpan Retur';alert(stokOk?'Stok sudah disesuaikan, tetapi retur belum tersimpan: '+e.message+'\n\nCek stok produk dan koreksi manual sebelum mengulang.':'Gagal menyimpan: '+e.message)}
 }
-function retUndo(kind,id,rid){
+async function retUndo(kind,id,rid){
  const B=kind==='b',f=(B?PUR():SIN()).find(x=>x.id===id);if(!f)return;const r=(f.returns||[]).find(x=>x.id===rid);if(!r)return;
  const cfs=CFS().filter(x=>x.ref===(B?'rb:':'rj:')+id+':'+rid);
- if(!confirm('Batalkan retur ini?'+(r.stock?' Stok dikembalikan seperti sebelum retur.':'')+(cfs.length?' Catatan uang kembali di Arus Kas ikut dihapus.':'')))return;
+ if(!await cfm('Batalkan retur ini?'+(r.stock?' Stok dikembalikan seperti sebelum retur.':'')+(cfs.length?' Catatan uang kembali di Arus Kas ikut dihapus.':'')))return;
  safe(async()=>{
   const st=(r.items||[]).filter(x=>trk(x.pid));
   if(r.stock&&st.length)await pushPost('stock_bulk',{mode:B?'add':'out',hppMode:'none',note:(B?'[RB-BATAL] ':'[RJ-BATAL] ')+f.no,items:st.map(x=>({id:x.pid,qty:x.qty,note:((B?'[RB-BATAL] ':'[RJ-BATAL] ')+f.no).slice(0,100)}))});
@@ -4637,11 +4647,11 @@ function dpSave(sid,btn){
   if(acc){try{await pushQuiet('cf',{id:'cf'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:d.ts,type:'out',acc,to:'',cat:'Uang muka pemasok',amount:a,note:'Uang muka · '+sp.name+(d.note?' · '+d.note:''),nonop:true,by:cfg.nm||'',ref:'dp:'+sid+':'+d.id});scheduleLoad()}catch(e){alert('Uang muka tersimpan, tetapi catatan arus kas gagal: '+e.message+'\nCatat manual di Arus Kas & Rekening.')}}
  },btn);
 }
-function dpDel(sid,did){
+async function dpDel(sid,did){
  const sp=SUP().find(x=>x.id===sid);if(!sp)return;const d=(sp.dps||[]).find(x=>x.id===did);if(!d)return;
  if(supDp(sid)-d.amount<0){alert('Uang muka ini sebagian sudah dipotong ke faktur, jadi tidak bisa dihapus. Hapus/koreksi pembayaran fakturnya dulu.');return}
  const cfs=CFS().filter(x=>x.ref==='dp:'+sid+':'+did);
- if(!confirm('Hapus uang muka '+rp(d.amount)+'?'+(cfs.length?' Catatan di Arus Kas ikut dihapus.':'')))return;
+ if(!await cfm('Hapus uang muka '+rp(d.amount)+'?'+(cfs.length?' Catatan di Arus Kas ikut dihapus.':'')))return;
  safe(async()=>{await pushPost('supplier',Object.assign({},sp,{dps:(sp.dps||[]).filter(x=>x.id!==did)}));for(const c of cfs)await pushQuiet('cf_del',{id:c.id})});
 }
 
@@ -4677,9 +4687,9 @@ function prodnNeed(){const p=D.products.find(x=>x.id===v('pr_p')),q=+v('pr_q')||
 function prodnHint(){const n=prodnNeed(),h=$('#pr_h');if(!n||!h)return;const auto=n.p.trackStock===false&&!n.p.bahan?'<div class="note" style="margin-bottom:6px">Produk ini tidak menghitung stok sendiri: bahannya sudah terpotong otomatis setiap terjual di kasir. Jangan catat produksi untuk produk ini, nanti bahan terpotong dua kali. Pakai Produksi hanya untuk produk yang menghitung stok.</div>':'';h.innerHTML=auto+(n.q>0?n.rows.map(x=>`${esc(x.b.name)}: pakai <b>${fq(x.need)} ${esc(x.b.unit||'')}</b> (stok ${fq(+x.b.stock||0)})`+((+x.b.stock||0)<x.need?' <span class="badge v">kurang</span>':'')).join('<br>'):'Isi jumlah hasil produksi.')}
 async function prodnSave(btn){
  const n=prodnNeed();if(!n||!(n.q>0)){alert('Isi jumlah hasil produksi');return}
- if(n.p.trackStock===false&&!n.p.bahan&&!confirm('Produk ini memotong bahan otomatis saat terjual. Mencatat produksi akan memotong bahan sekali lagi. Tetap lanjutkan?'))return;
+ if(n.p.trackStock===false&&!n.p.bahan&&!await cfm('Produk ini memotong bahan otomatis saat terjual. Mencatat produksi akan memotong bahan sekali lagi. Tetap lanjutkan?'))return;
  const kurang=n.rows.filter(x=>(+x.b.stock||0)<x.need);
- if(kurang.length&&!confirm('Stok kurang untuk: '+kurang.map(x=>x.b.name).join(', ')+'. Lanjutkan? Stok bahan akan menjadi minus.'))return;
+ if(kurang.length&&!await cfm('Stok kurang untuk: '+kurang.map(x=>x.b.name).join(', ')+'. Lanjutkan? Stok bahan akan menjadi minus.'))return;
  const note='[PRODUKSI] '+n.p.name+(n.vn?' ('+n.vn+')':'')+(v('pr_note').trim()?' · '+v('pr_note').trim():'');let outOk=false;
  btn.disabled=true;btn.textContent='Menyimpan…';
  try{
@@ -4927,7 +4937,7 @@ async function katSave(order){
 function katMove(i,d){const L=katNames(),j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];katSave(L)}
 function katTop(i){const L=katNames();L.unshift(L.splice(i,1)[0]);katSave(L)}
 function katAdd(){const v=($('#kat_new').value||'').trim();if(!v)return;const L=katNames();if(L.some(c=>c.toLowerCase()===v.toLowerCase())){alert('Kategori sudah ada.');return}L.push(v);katSave(L)}
-function katDel(i){const L=katNames(),c=L[i];if(katCount(c)){alert('Masih ada produk di kategori ini.');return}if(!confirm('Hapus kategori "'+c+'"?'))return;L.splice(i,1);katSave(L)}
+async function katDel(i){const L=katNames(),c=L[i];if(katCount(c)){alert('Masih ada produk di kategori ini.');return}if(!await cfm('Hapus kategori "'+c+'"?'))return;L.splice(i,1);katSave(L)}
 function katRename(i){
  const c=katNames()[i];
  dlg(`<h3>Ganti nama kategori</h3><label>Nama baru</label><input id="kat_rn" value="${esc(c)}"><div class="hint">${katCount(c)} produk akan ikut pindah ke nama baru. Aturan yang menyebut nama lama (promo per kategori, printer dapur/bar per kategori di kasir) perlu disesuaikan.</div><div class="acts2"><button class="btn" onclick="closeDlg()">Batal</button><button class="btn pri" onclick="katRenameGo(${i},this)">Simpan</button></div>`);
@@ -5055,10 +5065,10 @@ function stSave(id,btn){
  if(!l.some(x=>x.role==='owner')){alert('Harus ada minimal satu akun Owner');return}
  stPush(l,btn);
 }
-function stDel(id,btn){
+async function stDel(id,btn){
  const l=stList().filter(x=>x.id!==id);
  if(!l.some(x=>x.role==='owner')){alert('Owner terakhir tidak bisa dihapus');return}
- if(!confirm('Hapus akun ini? Nota lama tetap menyimpan namanya.'))return;
+ if(!await cfm('Hapus akun ini? Nota lama tetap menyimpan namanya.'))return;
  stPush(l,btn);
 }
 
@@ -5114,8 +5124,8 @@ function bsSave(old,btn){
  if(!old&&!pin){alert('Isi PIN');return}
  safe(async()=>{await bsCall('bostaf_save',{oldHp:old,hp,nama,pin,peran});BS.list=null;closeDlg();render()},btn);
 }
-function bsDel(hp,btn){
- if(!confirm('Hapus akun ini? Orangnya tidak bisa login Backoffice lagi.'))return;
+async function bsDel(hp,btn){
+ if(!await cfm('Hapus akun ini? Orangnya tidak bisa login Backoffice lagi.'))return;
  safe(async()=>{await bsCall('bostaf_del',{hp});BS.list=null;closeDlg();render()},btn);
 }
 
@@ -5159,6 +5169,28 @@ function jsView(id){
  render();
 })();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!busy&&Date.now()-loadedAt>60000&&!$('#dlg').classList.contains('on')&&!MG.includes(tab))load().then(render).catch(()=>{})});
+
+function _dlg(o){return new Promise(res=>{
+ const old=document.getElementById('cfmov');if(old)old.remove();
+ const el=document.createElement('div');el.id='cfmov';el.className='cfmov';
+ const dg=!!o.danger,pr=o.input!==undefined;
+ el.innerHTML='<div class="cfmc" role="dialog" aria-modal="true"><div class="cfmi'+(dg?' bad':'')+'">'+(o.single?'i':dg?'!':pr?'✎':'?')+'</div><div class="cfmm"></div>'+(pr?'<input class="cfmin" type="text" autocomplete="off">':'')+'<div class="cfma">'+(o.single?'':'<button type="button" class="btn" data-k="0">Batal</button>')+'<button type="button" class="btn '+(dg?'bad':'pri')+'" data-k="1">'+(o.ok||'Ya')+'</button></div></div>';
+ el.querySelector('.cfmm').textContent=o.msg;
+ const inp=el.querySelector('.cfmin');if(inp)inp.value=o.input||'';
+ let done=false;
+ const fin=v=>{if(done)return;done=true;document.removeEventListener('keydown',kd,true);el.remove();try{window.__fixFocus&&window.__fixFocus()}catch(e){}res(v)};
+ const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(pr?null:false)}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();fin(pr?inp.value:true)}else if(e.key==='Tab'){const f=[...el.querySelectorAll('input,button')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}else e.stopPropagation()};
+ document.addEventListener('keydown',kd,true);
+ el.addEventListener('mousedown',e=>{if(e.target===el)fin(pr?null:false)});
+ const cb=el.querySelector('[data-k="0"]');if(cb)cb.onclick=()=>fin(pr?null:false);
+ el.querySelector('[data-k="1"]').onclick=()=>fin(pr?inp.value:true);
+ document.body.appendChild(el);
+ (inp||el.querySelector('[data-k="1"]')).focus();if(inp)inp.select();
+})}
+window.alert=function(m){_dlg({msg:String(m),single:true,ok:'OK'})};
+function cfm(msg,ok){return _dlg({msg:String(msg),ok:ok,danger:/^(Hapus|Buang|Kosongkan|Batalkan|Arsipkan|Void)/i.test(String(msg))})}
+function pmt(msg,def){return _dlg({msg:String(msg),input:def==null?'':String(def),ok:'Simpan'})}
+
 </script>
 </body>
 </html>
