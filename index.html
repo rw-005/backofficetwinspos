@@ -125,6 +125,8 @@ tr.ft td{font-weight:800;border-top:2px solid var(--bd);background:var(--soft)}
 .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .acts2 .btn{min-width:calc(50% - 4px)}
 @media(min-width:700px){.acts2 .btn{min-width:0}}.acts2 .btn{flex:1}
+.cbC{display:none;margin-bottom:10px}
+@media(max-width:760px){.cbT{display:none}.cbC{display:block}}
 .hint{font-size:12.5px;color:var(--mut);margin-top:4px}
 .strk{background:#fff;color:#111;border:1px dashed #bbb;border-radius:8px;padding:14px;font:12px/1.45 'Courier New',monospace;white-space:pre-wrap;margin:12px auto 0;max-width:300px}
 .strk.w80{max-width:380px}
@@ -734,7 +736,7 @@ async function cbLoad(){
   try{const x=await cbPull(c);CB.data[c.kode]={D:x.D,name:x.name,at:Date.now()}}
   catch(e){CB.data[c.kode]={err:e.message,at:Date.now(),D:(CB.data[c.kode]||{}).D,name:(CB.data[c.kode]||{}).name}}
  }));
- CB.busy=false;CB.at=Date.now();CB.memo={};render();
+ CB.busy=false;CB.at=Date.now();CB.memo={};CBM=null;cbApplyView();render();
 }
 function cbHead(){
  const ents=cbEnt(),bad=ents.filter(e=>e.err);
@@ -803,7 +805,7 @@ function vCabDaf(){
  <div class="hint" id="cb_e"></div>
  <div class="hint">Cabang tetap login sendiri di POS dengan Kode Toko masing-masing. Daftar ini tersimpan di perangkat ini; di perangkat lain perlu ditambahkan lagi.</div></div>`;
 }
-function cbSelf(v){CB.self=!!v;cbSave();render()}
+function cbSelf(v){CB.self=!!v;cbSave();CBM=null;cbApplyView();render()}
 async function cbAdd(){
  const n=$('#cb_n').value.trim(),k=$('#cb_k').value.replace(/\D/g,''),h=$('#cb_h').value.trim(),p=$('#cb_p').value.trim(),e=$('#cb_e');
  const bad=m=>{e.style.color='var(--bad)';e.textContent=m};
@@ -814,7 +816,7 @@ async function cbAdd(){
 async function cbDel(i){
  const c=CB.list[i];if(!c)return;
  if(!await cfm('Hapus cabang '+c.n+' dari daftar? Data di toko itu tidak terhapus.','Hapus'))return;
- CB.list.splice(i,1);delete CB.data[c.kode];cbSave();CB.memo={};render();
+ CB.list.splice(i,1);delete CB.data[c.kode];if(CB.view===c.kode)CB.view='self';cbSave();CB.memo={};CBM=null;cbApplyView();render();
 }
 /* Penjualan Cabang: ringkasan tiap cabang; klik baris untuk rincian */
 Object.assign(TITLE,{cabjual:['Penjualan Cabang','Penjualan tiap cabang; klik cabang untuk melihat rinciannya']});
@@ -868,11 +870,11 @@ async function cbView(k){
  if(k!=='self'&&!CB.at&&CB.list.length)await cbLoad();
  CB.view=k;cbApplyView();render();
 }
-function cbSel(){
+function cbSel(inl){
  if(!hasF('cabang')||OWNER||AKP()||!CB.list.length)return'';
  const o=(DHOME||D&&D.outlet&&D)&&((DHOME||D).outlet||{}),pn='Pusat · '+(o.branchName||o.name||cfg.nm||'Toko ini');
  const opts=[['self',pn],...CB.list.map(c=>[c.kode,c.n||c.kode]),['all','Semua cabang (gabungan)']];
- return`<select id="cbsel" title="Lihat data" onchange="cbView(this.value)" style="max-width:190px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd,#d6dbe6);background:var(--card,#fff);color:inherit;font-weight:600">${opts.map(([v,l])=>`<option value="${esc(v)}" ${CB.view===v?'selected':''}>${esc(l)}</option>`).join('')}</select> `;
+ return`<select ${inl?'':'id="cbsel" '}title="Lihat data" onchange="cbView(this.value)" style="${inl?'width:100%;':''}max-width:${inl?'100%':'190px'};padding:8px 10px;border-radius:10px;border:1px solid var(--bd,#d6dbe6);background:var(--card,#fff);color:inherit;font-weight:600">${opts.map(([v,l])=>`<option value="${esc(v)}" ${CB.view===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
 }
 function cbBanner(){
  if(CB.view==='self')return'';
@@ -881,8 +883,8 @@ function cbBanner(){
 }
 (function(){
  const w=f=>async function(){if(CB.view!=='self')throw new Error('Sedang melihat data cabang (hanya lihat). Kembali ke Pusat untuk mengubah data.');return f.apply(this,arguments)};
- pushPost=w(pushPost);pushQuiet=w(pushQuiet);
- const l0=load;load=async function(){const r=await l0.apply(this,arguments);DHOME=D;cbApplyView();return r};
+ pushPost=w(pushPost);pushQuiet=w(pushQuiet);push=w(push);bsCall=w(bsCall);
+ const l0=load;load=async function(){const r=await l0.apply(this,arguments);if(r){DHOME=D;cbApplyView()}return r};
  const o0=logout;logout=function(){CB.view='self';DHOME=null;CBM=null;CB.data={};CB.memo={};CB.at=0;return o0.apply(this,arguments)};
 })();
 /* ---------- Logout otomatis bila tidak ada aktivitas ---------- */
@@ -1162,8 +1164,8 @@ function render(){
  <nav class="rail"><button class="rl ${tab==='home'?'cur':''}" onclick="mmClose();go('home')" data-t="Beranda" aria-label="Beranda">${icc('grid',24,1.4)}<span>Beranda</span></button>${NAV.map(([g,gi,l],i)=>`<button class="rl ${l.some(x=>x[0]===tab)?'cur':''}" onclick="mmOpen(${i})" data-t="${esc(g)}" aria-label="${esc(g)}">${icc(gi,24,1.4)}<span>${esc(g==='Pelanggan & Pemasok'?'Relasi':g)}</span></button>`).join('')}</nav>
  <div class="sf"><div class="who">${cfg.nm?esc(cfg.nm)+'<br>':''}Diperbarui ${fmtH(loadedAt)}</div><div class="acts"><button class="btn" onclick="refresh()" title="Muat ulang">${ic('refresh',16)} Muat ulang</button></div></div></aside>
  <div class="scrim" onclick="toggleSide(false)"></div><div class="mmsc" id="mmsc" onclick="mmClose()"></div><div class="mmp" id="mmp" role="dialog" aria-label="Menu"></div>
- <main class="main"><div class="tb"><button class="hb" onclick="toggleSide()">${ic('menu',22)}</button><div><h2>${ti[0]}</h2><div class="sub">${ti[1]}</div></div><div class="r">${isM?'':esc(perLabel())+'<br>'}Diperbarui ${fmtH(loadedAt)}</div>${cbSel()}<button class="who2" id="who2" onclick="outletMenu(this)" title="Outlet, langganan, tema" aria-haspopup="dialog"><span class="av">${esc(ini((D.outlet&&D.outlet.name)||cfg.nm||'TP'))}</span><span class="wn">${esc((D.outlet&&D.outlet.name)||cfg.nm||'Toko saya')}</span><span class="chv2">${ic('chev',16)}</span></button> <button class="lo rf" onclick="refresh()" title="Muat ulang" aria-label="Muat ulang">${ic('refresh',19)}</button><button class="lo" onclick="logout()" title="Keluar" aria-label="Keluar">${ic('out',19)}</button></div>
- <div class="content">${cbBanner()}${bnHtml()}${isM?'':periodBar()}${V[tab](CUR)}</div></main></div>`;
+ <main class="main"><div class="tb"><button class="hb" onclick="toggleSide()">${ic('menu',22)}</button><div><h2>${ti[0]}</h2><div class="sub">${ti[1]}</div></div><div class="r">${isM?'':esc(perLabel())+'<br>'}Diperbarui ${fmtH(loadedAt)}</div><span class="cbT">${cbSel()} </span><button class="who2" id="who2" onclick="outletMenu(this)" title="Outlet, langganan, tema" aria-haspopup="dialog"><span class="av">${esc(ini((D.outlet&&D.outlet.name)||cfg.nm||'TP'))}</span><span class="wn">${esc((D.outlet&&D.outlet.name)||cfg.nm||'Toko saya')}</span><span class="chv2">${ic('chev',16)}</span></button> <button class="lo rf" onclick="refresh()" title="Muat ulang" aria-label="Muat ulang">${ic('refresh',19)}</button><button class="lo" onclick="logout()" title="Keluar" aria-label="Keluar">${ic('out',19)}</button></div>
+ <div class="content">${cbSel(1)?`<div class="cbC">${cbSel(1)}</div>`:''}${cbBanner()}${bnHtml()}${isM?'':periodBar()}${V[tab](CUR)}</div></main></div>`;
  if(tab==='detail')dtRender();
  if(tab==='lapabsen')abHydrate();
  if(tab==='produk')ppRender();
