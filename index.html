@@ -586,7 +586,7 @@ if(OWNER){
  const _r=render;render=function(){_r.apply(this,arguments);clean()};
  const _d=dlg;dlg=function(){_d.apply(this,arguments);clean()};
 }
-const MG=['cabmin','cabsepi','cabtarget','cabbanding','cabtf','cabdaf','cabstok','home','lapbanding','lapputar','lapdead','opname','lapgudang','lapstok','mkat','monline','mpaket','mproduk','mstok','mexp','mpromo','moutlet','mbayar','mstaf','karyawan','komisi','gaji','rekening','mkeamanan','mdenah','pelanggan','pemasok'];
+const MG=['cabkirim','cabmin','cabsepi','cabtarget','cabbanding','cabtf','cabdaf','cabstok','home','lapbanding','lapputar','lapdead','opname','lapgudang','lapstok','mkat','monline','mpaket','mproduk','mstok','mexp','mpromo','moutlet','mbayar','mstaf','karyawan','komisi','gaji','rekening','mkeamanan','mdenah','pelanggan','pemasok'];
 
 /* Isi dengan URL Web App (Apps Script) agar login hanya perlu PIN. Kosongkan = URL diminta sekali di layar login. */
 const API_URL='';
@@ -697,11 +697,11 @@ async function load(){
 /* ---------- Cabang (akun master): laporan gabungan beberapa toko. Tiap cabang tetap toko sendiri (Kode Toko sendiri); di sini datanya hanya dibaca ---------- */
 const CB={list:[],self:true,data:{},busy:false,at:0,memo:{}},CBS={nol:true};
 (function(){try{const o=JSON.parse(localStorage.getItem('twinsbo_cab')||'{}');CB.list=Array.isArray(o.list)?o.list:[];CB.self=o.self!==false}catch(e){}})();
-Object.assign(TITLE,{cabkas:['Kas Cabang','Saldo kas dan rekening tiap cabang'],cabpiu:['Piutang Cabang','Piutang pelanggan tiap cabang'],cabhut:['Hutang Cabang','Hutang ke pemasok tiap cabang'],cabtf:['Transfer Stok','Pindahkan stok antar cabang'],cabdaf:['Daftar Cabang','Toko-toko yang digabung dalam laporan'],cablr:['Laba Rugi Cabang','Laba rugi tiap cabang dan gabungan'],cabnr:['Neraca Gabungan','Neraca semua cabang dijumlahkan per akun'],cabstok:['Stok Cabang','Stok dan nilai persediaan tiap cabang dan gabungan']});
+Object.assign(TITLE,{cabkas:['Kas Cabang','Saldo kas dan rekening tiap cabang'],cabpiu:['Piutang Cabang','Piutang pelanggan tiap cabang'],cabhut:['Hutang Cabang','Hutang ke pemasok tiap cabang'],cabkirim:['Kirim Produk','Salin produk dari Pusat ke cabang'],cabtf:['Transfer Stok','Pindahkan stok antar cabang'],cabdaf:['Daftar Cabang','Toko-toko yang digabung dalam laporan'],cablr:['Laba Rugi Cabang','Laba rugi tiap cabang dan gabungan'],cabnr:['Neraca Gabungan','Neraca semua cabang dijumlahkan per akun'],cabstok:['Stok Cabang','Stok dan nilai persediaan tiap cabang dan gabungan']});
 function cbNav(){
  if(hasF('cabang')&&!CB.init&&D&&CB.view==='self')setTimeout(cbInit,300);
  const i=NAV.findIndex(x=>x[0]==='Cabang'),on=hasF('cabang')&&!OWNER&&!AKP();
- if(on&&i<0){const j=NAV.findIndex(x=>x[0]==='Pengaturan'),g=['Cabang','store',[['cabdaf','Daftar Cabang','store','D'],['cabrank','Peringkat Cabang','trend','L'],['cabbanding','Banding Periode','trend','L'],['cabtarget','Target Cabang','trend','L'],['cabsepi','Status Cabang','clock','L'],['cabmin','Stok Menipis Cabang','box','L'],['cabjual','Penjualan Cabang','trend','L'],['cablr','Laba Rugi Cabang','trend','L'],['cabnr','Neraca Gabungan','layers','L'],['cabkas','Kas Cabang','wallet','L'],['cabpiu','Piutang Cabang','wallet','L'],['cabhut','Hutang Cabang','wallet','L'],['cabstok','Stok Cabang','box','L'],['cabtf','Transfer Stok','layers','T']]];if(j<0)NAV.push(g);else NAV.splice(j,0,g)}
+ if(on&&i<0){const j=NAV.findIndex(x=>x[0]==='Pengaturan'),g=['Cabang','store',[['cabdaf','Daftar Cabang','store','D'],['cabrank','Peringkat Cabang','trend','L'],['cabbanding','Banding Periode','trend','L'],['cabtarget','Target Cabang','trend','L'],['cabsepi','Status Cabang','clock','L'],['cabmin','Stok Menipis Cabang','box','L'],['cabjual','Penjualan Cabang','trend','L'],['cablr','Laba Rugi Cabang','trend','L'],['cabnr','Neraca Gabungan','layers','L'],['cabkas','Kas Cabang','wallet','L'],['cabpiu','Piutang Cabang','wallet','L'],['cabhut','Hutang Cabang','wallet','L'],['cabstok','Stok Cabang','box','L'],['cabtf','Transfer Stok','layers','T'],['cabkirim','Kirim Produk','box','T']]];if(j<0)NAV.push(g);else NAV.splice(j,0,g)}
  else if(!on&&i>=0)NAV.splice(i,1);
 }
 const cbSelfName=()=>{const o=((DHOME||D)&&(DHOME||D).outlet)||{};return o.branchName||o.name||cfg.nm||'Toko ini'};
@@ -1011,6 +1011,75 @@ async function cbTfGo(){
  CT.busy=false;CT.qty={};
  if(fail)CT.err='Transfer berhenti: '+fail+(done.length?' ('+done.length+' produk sebelumnya sudah berhasil dipindah)':'');
  if(done.length)CT.msg=done.length+' produk berhasil dipindah dari '+fe.n+' ke '+te.n+'.';
+ CB.busy=false;await cbLoad(true);render();
+}
+/* ---- Kirim Produk dari Pusat ke cabang ---- */
+const CK={sel:{},to:{},q:'',cat:'',msg:'',err:'',busy:false,res:[]};
+async function cbWritePost(e,kind,payload){
+ const c=e.k==='self'?{u:baseUrl(),hp:cfg.hp,pin:cfg.pin}:(()=>{const x=CB.list.find(z=>z.kode===e.k),d=CB.data[e.k]||{};return{u:d.url,hp:x&&x.hp,pin:x&&x.pin}})();
+ if(!c.u)throw new Error('Alamat '+e.n+' belum diketahui. Muat data cabang dulu.');
+ const r=await fetch(c.u,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'bopush',hp:c.hp||'',pin:c.pin||'',kind,payload})}),j=await r.json();
+ if(!j.ok)throw new Error(e.n+': '+(j.err||'Ditolak server'));
+}
+const ckNm=p=>String(p.name||'').trim().toLowerCase();
+function ckSrc(){const es=cbEnt().filter(e=>e.D);return{es,src:es.find(e=>e.k==='self'),tg:es.filter(e=>e.k!=='self')}}
+function ckList(src){const q=CK.q.toLowerCase();return(src.D.products||[]).filter(p=>!p.bahan&&!(p.paket&&p.paket.length)&&(!CK.cat||(p.cat||'Umum')===CK.cat)&&(!q||(String(p.name||'')+' '+String(p.cat||'')).toLowerCase().includes(q))).sort((a,b)=>String(a.cat||'').localeCompare(String(b.cat||''))||String(a.name).localeCompare(String(b.name)))}
+function ckMk(p){
+ const hasRec=(p.recipe&&p.recipe.length)||(p.variants||[]).some(v=>v.recipe&&v.recipe.length)||(p.toppings||[]).some(t=>t.recipe&&t.recipe.length);
+ const cl=o=>({name:o.name,price:o.price||0,cogs:o.cogs||0});
+ return{o:{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:p.name,sku:p.sku||'',barcode:p.barcode||p.sku||'',cat:p.cat||'Umum',unit:p.unit||'pcs',price:p.price||0,cogs:p.cogs||0,stock:0,minStock:p.minStock||0,trackStock:p.trackStock!==false,active:p.active!==false,bahan:false,recipe:[],paket:[],recAuto:false,variants:(p.variants||[]).map(cl),toppings:(p.toppings||[]).map(cl),vabs:!!p.vabs,chp:p.chp||{},units:p.units||[],updated:Date.now(),initStock:0},rec:!!hasRec};
+}
+function ckPlan(){
+ const{src,tg}=ckSrc(),ps=(src?src.D.products||[]:[]).filter(p=>CK.sel[p.id]),T=tg.filter(e=>CK.to[e.k]);
+ return{ps,T,rows:T.map(e=>{const have=new Set((e.D.products||[]).map(ckNm)),add=ps.filter(p=>!have.has(ckNm(p)));return{e,add,skip:ps.length-add.length}})};
+}
+function ckPrevHtml(){
+ const pl=ckPlan();if(!pl.ps.length)return'<div class="hint">Centang produk yang mau dikirim.</div>';if(!pl.T.length)return'<div class="hint">'+pl.ps.length+' produk dipilih. Pilih cabang tujuan.</div>';
+ const rc=pl.ps.filter(p=>ckMk(p).rec).length;
+ return`<div class="tw"><table><tr><th>Cabang tujuan</th><th class="r">Akan ditambah</th><th class="r">Sudah ada (dilewati)</th></tr>${pl.rows.map(r=>`<tr><td>${esc(r.e.n)}</td><td class="r"><b>${r.add.length}</b></td><td class="r">${r.skip}</td></tr>`).join('')}</table></div>${rc?`<div class="hint">${rc} produk punya resep: produknya dikirim, resepnya tidak ikut.</div>`:''}`;
+}
+function ckUpd(){const t=document.getElementById('ckprev');if(t)t.innerHTML=ckPrevHtml();const n=document.getElementById('ckn');if(n)n.textContent=Object.keys(CK.sel).filter(k=>CK.sel[k]).length}
+function ckTog(id,on){if(on)CK.sel[id]=1;else delete CK.sel[id];ckUpd()}
+function ckTo(k,on){if(on)CK.to[k]=1;else delete CK.to[k];ckUpd()}
+function ckAll(on){const{src}=ckSrc();if(!src)return;ckList(src).forEach(p=>{if(on)CK.sel[p.id]=1;else delete CK.sel[p.id]});render()}
+function ckAllTo(on){ckSrc().tg.forEach(e=>{if(on)CK.to[e.k]=1;else delete CK.to[e.k]});render()}
+function ckRows(){const{src}=ckSrc();const t=document.getElementById('cktb');if(t&&src)t.innerHTML=ckTable(ckList(src))}
+function ckTable(L){
+ if(!L.length)return'<div class="empty">Tidak ada produk.</div>';
+ return`<table><tr><th style="width:34px"></th><th>Produk</th><th>Kategori</th><th class="r">Harga</th><th class="r">Varian</th></tr>${L.slice(0,500).map(p=>`<tr><td><input type="checkbox" ${CK.sel[p.id]?'checked':''} onchange="ckTog('${esc(p.id)}',this.checked)"></td><td>${esc(p.name)}</td><td>${esc(p.cat||'Umum')}</td><td class="r">${rp(p.price||0)}</td><td class="r">${(p.variants||[]).length||''}</td></tr>`).join('')}</table>${L.length>500?'<div class="hint">Menampilkan 500 pertama, gunakan pencarian.</div>':''}`;
+}
+function vCabKirim(){
+ const{es,src,tg}=ckSrc();
+ if(!src||!tg.length)return cbHead()+`<div class="card"><div class="empty">Kirim Produk butuh data Pusat dan minimal 1 cabang yang sudah dimuat. ${CB.list.length?'Tekan "Muat data cabang".':'Tambahkan cabang di Daftar Cabang.'}</div></div>`;
+ const cats=[...new Set((src.D.products||[]).filter(p=>!p.bahan&&!(p.paket&&p.paket.length)).map(p=>p.cat||'Umum'))].sort(),n=Object.keys(CK.sel).filter(k=>CK.sel[k]).length;
+ return cbHead()+`<div class="card"><h4>Kirim Produk dari Pusat ke cabang</h4><p>Produk disalin ke cabang tujuan lengkap dengan harga, varian, dan topping. Stok di cabang tujuan mulai 0 (kirim stok lewat Transfer Stok). Produk yang namanya sudah ada di cabang dilewati, tidak ditimpa. Paket dan bahan baku tidak ikut, resep tidak ikut.</p>
+ ${CK.err?`<div class="hint" style="color:var(--bad)">${esc(CK.err)}</div>`:''}${CK.msg?`<div class="hint" style="color:var(--ok)">${esc(CK.msg)}</div>`:''}
+ <h4 style="margin:12px 0 6px">1. Pilih cabang tujuan <button class="btn sm" onclick="ckAllTo(1)">Semua</button> <button class="btn sm" onclick="ckAllTo(0)">Kosongkan</button></h4>
+ <div style="display:flex;flex-wrap:wrap;gap:6px 16px">${tg.map(e=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${CK.to[e.k]?'checked':''} onchange="ckTo('${esc(e.k)}',this.checked)"> ${esc(e.n)}</label>`).join('')}</div>
+ <h4 style="margin:14px 0 6px">2. Pilih produk <span class="mut">(<span id="ckn">${n}</span> dipilih)</span></h4>
+ <div class="tool" style="flex-wrap:wrap;gap:8px"><input placeholder="Cari produk…" value="${esc(CK.q)}" oninput="CK.q=this.value;ckRows()"><select onchange="CK.cat=this.value;render()"><option value="">Semua kategori</option>${cats.map(c=>`<option value="${esc(c)}" ${CK.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select><button class="btn sm" onclick="ckAll(1)">Pilih semua yang tampil</button><button class="btn sm" onclick="ckAll(0)">Kosongkan</button></div>
+ <div class="tw" id="cktb" style="max-height:45vh;overflow:auto">${ckTable(ckList(src))}</div>
+ <h4 style="margin:14px 0 6px">3. Pratinjau</h4><div id="ckprev">${ckPrevHtml()}</div>
+ <div style="margin-top:10px"><button class="btn pri" onclick="ckGo()" ${CK.busy?'disabled':''}>${CK.busy?'Mengirim…':'Kirim'}</button></div>
+ ${CK.res.length?`<h4 style="margin:14px 0 6px">Hasil kirim</h4><div class="tw"><table><tr><th>Cabang</th><th class="r">Ditambah</th><th class="r">Dilewati</th><th>Keterangan</th></tr>${CK.res.map(r=>`<tr><td>${esc(r.n)}</td><td class="r">${r.add}</td><td class="r">${r.skip}</td><td style="color:var(--${r.err?'bad':'ok'})">${esc(r.err||'Berhasil')}</td></tr>`).join('')}</table></div>`:''}</div>`;
+}
+async function ckGo(){
+ CK.err='';CK.msg='';CK.res=[];
+ let pl=ckPlan();
+ if(!pl.ps.length){CK.err='Pilih minimal satu produk.';return render()}
+ if(!pl.T.length){CK.err='Pilih minimal satu cabang tujuan.';return render()}
+ if(!await cfm('Kirim '+pl.ps.length+' produk ke '+pl.T.length+' cabang? Data cabang dimuat ulang dulu supaya produk yang sudah ada tidak dobel.','Kirim'))return;
+ CK.busy=true;render();
+ CB.busy=false;try{await cbLoad(true)}catch(e){}
+ pl=ckPlan();let ok=0;
+ for(const r of pl.rows){
+  const it=r.add.map(p=>ckMk(p).o),res={n:r.e.n,add:0,skip:r.skip,err:''};
+  try{for(let i=0;i<it.length;i+=20){await cbWritePost(r.e,'product_bulk',{items:it.slice(i,i+20)});res.add+=Math.min(20,it.length-i)}}
+  catch(e){res.err=e.message+(res.add?' (sebagian sudah masuk: '+res.add+')':'')}
+  if(!res.err)ok++;CK.res.push(res);
+ }
+ CK.busy=false;CK.sel={};
+ CK.msg=ok+' dari '+pl.rows.length+' cabang selesai.';
  CB.busy=false;await cbLoad(true);render();
 }
 function cbAgg(e){
@@ -1347,7 +1416,7 @@ function render(){
  CUR=calc();
  if(CB.view==='self')DHOME=D;
  cbNav();
- const V={cabrank:vCabRank,cabmin:vCabMin,cabsepi:vCabSepi,cabtarget:vCabTarget,cabbanding:vCabBand,cabkas:vCabKas,cabpiu:vCabPiu,cabhut:vCabHut,cabtf:vCabTf,cabdaf:vCabDaf,cabjual:vCabJual,cablr:vCabLR,cabnr:vCabNR,cabstok:vCabStok,lapvoid:vLapVoid,lapabsen:vLapAbsen,lapbanding:vLapBanding,lapjualgd:vLapJualGd,lapputar:vLapPutar,lapdead:vLapDead,opname:vOpname,laprefund:vLapRefund,lapubah:vLapUbah,lapdiskon:vLapDiskon,home:vHome,lapgudang:vLapGudang,lapmutasi:vLapMutasi,lapkartu:vLapKartu,ring:vRing,lappen:vLapPen,rsum:vRsum,analisa:vAnalisa,detail:vDetail,produk:vProduk,kasir:vKasir,pkasir:vPKasir,shift:vShift,cash:vCash,arus:vArus,pelanggan:vPelanggan,pemasok:vPemasok,fakturbeli:vFakturBeli,hutang:vHutang,coa:vCoa,plglap:vPlgLap,fakturjual:vFakturJual,piutang:vPiutang,jurnal:vJurnal,buku:vBuku,lapkeu:vLapKeu,karyawan:vKaryawan,komisi:vKomisi,gaji:vGaji,mproduk:()=>pmView('jual'),mbahan:()=>pmView('bahan'),mresep:()=>pmView('resep'),mgudang:vGudang,lapstok:vLapStok,lappajak:vLapPajak,aset:vAset,beban:vBeban,bayar:vBayar,kasirweb:vKasirWeb,mkat:katHtml,monline:onlHtml,mpaket:pktHtml,mstok:vMStok,mexp:vMExp,mpromo:vMPromo,moutlet:vMOutlet,rekening:vRekening,mkeamanan:vMKeamanan,mdenah:vMDenah,pesanan:vPesanan,jasa:vJasa,mstaf:vStaf,mbayar:vMBayar,penawaran:()=>dcPage('s','qt'),sjalan:()=>dcPage('s','sj'),pbeli:()=>dcPage('b','po'),tbarang:()=>dcPage('b','gr'),mhak:akCard,mperkasir:vPerKasir,mbostaf:vBoStaf};
+ const V={cabrank:vCabRank,cabmin:vCabMin,cabsepi:vCabSepi,cabtarget:vCabTarget,cabbanding:vCabBand,cabkas:vCabKas,cabpiu:vCabPiu,cabhut:vCabHut,cabtf:vCabTf,cabkirim:vCabKirim,cabdaf:vCabDaf,cabjual:vCabJual,cablr:vCabLR,cabnr:vCabNR,cabstok:vCabStok,lapvoid:vLapVoid,lapabsen:vLapAbsen,lapbanding:vLapBanding,lapjualgd:vLapJualGd,lapputar:vLapPutar,lapdead:vLapDead,opname:vOpname,laprefund:vLapRefund,lapubah:vLapUbah,lapdiskon:vLapDiskon,home:vHome,lapgudang:vLapGudang,lapmutasi:vLapMutasi,lapkartu:vLapKartu,ring:vRing,lappen:vLapPen,rsum:vRsum,analisa:vAnalisa,detail:vDetail,produk:vProduk,kasir:vKasir,pkasir:vPKasir,shift:vShift,cash:vCash,arus:vArus,pelanggan:vPelanggan,pemasok:vPemasok,fakturbeli:vFakturBeli,hutang:vHutang,coa:vCoa,plglap:vPlgLap,fakturjual:vFakturJual,piutang:vPiutang,jurnal:vJurnal,buku:vBuku,lapkeu:vLapKeu,karyawan:vKaryawan,komisi:vKomisi,gaji:vGaji,mproduk:()=>pmView('jual'),mbahan:()=>pmView('bahan'),mresep:()=>pmView('resep'),mgudang:vGudang,lapstok:vLapStok,lappajak:vLapPajak,aset:vAset,beban:vBeban,bayar:vBayar,kasirweb:vKasirWeb,mkat:katHtml,monline:onlHtml,mpaket:pktHtml,mstok:vMStok,mexp:vMExp,mpromo:vMPromo,moutlet:vMOutlet,rekening:vRekening,mkeamanan:vMKeamanan,mdenah:vMDenah,pesanan:vPesanan,jasa:vJasa,mstaf:vStaf,mbayar:vMBayar,penawaran:()=>dcPage('s','qt'),sjalan:()=>dcPage('s','sj'),pbeli:()=>dcPage('b','po'),tbarang:()=>dcPage('b','gr'),mhak:akCard,mperkasir:vPerKasir,mbostaf:vBoStaf};
  if(OWNER&&!OWN_OK.includes(tab))tab='ring';
  if(D&&isLocked(tab))tab='ring';
  if(D&&!canTab(tab))tab=akFirst();
