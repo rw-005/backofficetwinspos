@@ -1046,7 +1046,7 @@ function ckAllTo(on){ckSrc().tg.forEach(e=>{if(on)CK.to[e.k]=1;else delete CK.to
 function ckRows(){const{src}=ckSrc();const t=document.getElementById('cktb');if(t&&src)t.innerHTML=ckTable(ckList(src))}
 function ckTable(L){
  if(!L.length)return'<div class="empty">Tidak ada produk.</div>';
- return`<table><tr><th style="width:34px"></th><th>Produk</th><th>Kategori</th><th class="r">Harga</th><th class="r">Varian</th></tr>${L.slice(0,500).map(p=>`<tr><td><input type="checkbox" ${CK.sel[p.id]?'checked':''} onchange="ckTog('${esc(p.id)}',this.checked)"></td><td>${esc(p.name)}</td><td>${esc(p.cat||'Umum')}</td><td class="r">${rp(p.price||0)}</td><td class="r">${(p.variants||[]).length||''}</td></tr>`).join('')}</table>${L.length>500?'<div class="hint">Menampilkan 500 pertama, gunakan pencarian.</div>':''}`;
+ return`<table><tr><th style="width:34px"><input type="checkbox" title="Pilih semua yang tampil" ${L.slice(0,500).every(p=>CK.sel[p.id])?'checked':''} onchange="ckAll(this.checked)"></th><th>Produk</th><th>Kategori</th><th class="r">Harga</th><th class="r">Varian</th></tr>${L.slice(0,500).map(p=>`<tr><td><input type="checkbox" ${CK.sel[p.id]?'checked':''} onchange="ckTog('${esc(p.id)}',this.checked)"></td><td>${esc(p.name)}</td><td>${esc(p.cat||'Umum')}</td><td class="r">${rp(p.price||0)}</td><td class="r">${(p.variants||[]).length||''}</td></tr>`).join('')}</table>${L.length>500?'<div class="hint">Menampilkan 500 pertama, gunakan pencarian.</div>':''}`;
 }
 function vCabKirim(){
  const{es,src,tg}=ckSrc();
@@ -1057,7 +1057,7 @@ function vCabKirim(){
  <h4 style="margin:12px 0 6px">1. Pilih cabang tujuan <button class="btn sm" onclick="ckAllTo(1)">Semua</button> <button class="btn sm" onclick="ckAllTo(0)">Kosongkan</button></h4>
  <div style="display:flex;flex-wrap:wrap;gap:6px 16px">${tg.map(e=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${CK.to[e.k]?'checked':''} onchange="ckTo('${esc(e.k)}',this.checked)"> ${esc(e.n)}</label>`).join('')}</div>
  <h4 style="margin:14px 0 6px">2. Pilih produk <span class="mut">(<span id="ckn">${n}</span> dipilih)</span></h4>
- <div class="tool" style="flex-wrap:wrap;gap:8px"><input placeholder="Cari produk…" value="${esc(CK.q)}" oninput="CK.q=this.value;ckRows()"><select onchange="CK.cat=this.value;render()"><option value="">Semua kategori</option>${cats.map(c=>`<option value="${esc(c)}" ${CK.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select><button class="btn sm" onclick="ckAll(1)">Pilih semua yang tampil</button><button class="btn sm" onclick="ckAll(0)">Kosongkan</button></div>
+ <div class="tool" style="flex-wrap:wrap;gap:8px"><input placeholder="Cari produk…" value="${esc(CK.q)}" oninput="CK.q=this.value;ckRows()"><select onchange="CK.cat=this.value;render()"><option value="">Semua kategori</option>${cats.map(c=>`<option value="${esc(c)}" ${CK.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div><div style="display:flex;gap:8px;margin:8px 0"><button class="btn pri" onclick="ckAll(1)">Pilih semua produk</button><button class="btn" onclick="ckAll(0)">Kosongkan pilihan</button></div>
  <div class="tw" id="cktb" style="max-height:45vh;overflow:auto">${ckTable(ckList(src))}</div>
  <h4 style="margin:14px 0 6px">3. Pratinjau</h4><div id="ckprev">${ckPrevHtml()}</div>
  <div style="margin-top:10px"><button class="btn pri" onclick="ckGo()" ${CK.busy?'disabled':''}>${CK.busy?'Mengirim…':'Kirim'}</button></div>
