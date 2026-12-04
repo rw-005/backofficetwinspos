@@ -922,7 +922,7 @@ function vCabRank(){
 function vCabMin(){
  const es=cbOk();if(!es.length)return cbEmpty();
  const nk=p=>String(p.name||'').trim().toLowerCase(),rows=[];
- es.forEach(e=>(e.D.products||[]).filter(p=>p.active!==false&&p.trackStock!==false&&(+p.stock||0)<=(+p.minStock||0)).forEach(p=>{
+ es.forEach(e=>(e.D.products||[]).filter(p=>(p.active!==false||p.bahan)&&p.trackStock!==false&&(+p.stock||0)<=(+p.minStock||0)).forEach(p=>{
   const oth=es.filter(o=>o.k!==e.k).map(o=>({n:o.n,p:(o.D.products||[]).find(z=>nk(z)===nk(p))})).filter(x=>x.p&&(+x.p.stock||0)>(+x.p.minStock||0));
   rows.push({e,p,oth})}));
  rows.sort((a,b)=>String(a.p.name).localeCompare(String(b.p.name))||a.e.n.localeCompare(b.e.n));
@@ -1952,7 +1952,7 @@ function stData(){
  const now=Date.now(),days=+STK.days||30,a=now-days*864e5,sold={},last={};
  D.tx.forEach(t=>(t.items||[]).forEach(i=>{const k=i.pid;if(!k)return;if(!(last[k]>t.ts))last[k]=t.ts;if(t.ts<a)return;const q=+((i.qty||0)-(i.refQty||0)).toFixed(3);if(q<=0)return;sold[k]=(sold[k]||0)+q}));
  const net={};(D.stocklog||[]).forEach(x=>{if(x.ts>=a&&x.type!=='mv')net[x.id]=(net[x.id]||0)+(+x.delta||0)});
- return(D.products||[]).filter(p=>p.trackStock!==false&&p.active!==false&&!(p.paket&&p.paket.length)).map(p=>{
+ return(D.products||[]).filter(p=>p.trackStock!==false&&(p.active!==false||p.bahan)&&!(p.paket&&p.paket.length)).map(p=>{
   const S=+p.stock||0,c=+p.cogs||0,q=sold[p.id]||0,start=Math.max(0,S-(net[p.id]||0)),avg=(Math.max(0,S)+start)/2;
   const turn=avg>0?q/avg:0,tm=turn*30/days,doh=q>0&&avg>0?avg/(q/days):null;
   let st=q===0?(S>0?'Tidak laku':'Tanpa stok'):tm>=2?'Cepat':tm>=0.5?'Normal':'Lambat';
@@ -1997,7 +1997,7 @@ function opG(){const L=gdList();if(!L.length)return'';if(!OP.g||!L.some(x=>x.id=
 function opKey(){return'twinsbo_opn_'+(opG()||'all')}
 function opLoad(){const k=opKey();if(OP._key===k)return;OP._key=k;OP.cnt={};try{OP.cnt=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){}}
 function opSave(){try{localStorage.setItem(OP._key,JSON.stringify(OP.cnt))}catch(e){}}
-function opProds(){const G=opG(),q=OP.q.toLowerCase();return(D.products||[]).filter(p=>p.trackStock!==false&&p.active!==false&&!(p.paket&&p.paket.length)&&(!OP.k||(OP.k==='bahan'?!!p.bahan:!p.bahan))&&(!OP.cat||p.cat===OP.cat)&&(!q||((p.name||'')+' '+(p.cat||'')+' '+(p.code||'')).toLowerCase().includes(q))).sort((a,b)=>String(a.cat||'').localeCompare(String(b.cat||''))||String(a.name).localeCompare(String(b.name))).map(p=>({p,sys:gdQty(p,G)}))}
+function opProds(){const G=opG(),q=OP.q.toLowerCase();return(D.products||[]).filter(p=>p.trackStock!==false&&(p.active!==false||p.bahan)&&!(p.paket&&p.paket.length)&&(!OP.k||(OP.k==='bahan'?!!p.bahan:!p.bahan))&&(!OP.cat||p.cat===OP.cat)&&(!q||((p.name||'')+' '+(p.cat||'')+' '+(p.code||'')).toLowerCase().includes(q))).sort((a,b)=>String(a.cat||'').localeCompare(String(b.cat||''))||String(a.name).localeCompare(String(b.name))).map(p=>({p,sys:gdQty(p,G)}))}
 function opVal(id){const s=OP.cnt[id];if(s===undefined||s==='')return null;const v=+s;return isNaN(v)||v<0?null:v}
 function opChanges(){const G=opG();return(D.products||[]).map(p=>({p,sys:gdQty(p,G),c:opVal(p.id)})).filter(r=>r.c!==null&&Math.abs(r.c-r.sys)>0.0004).map(r=>({...r,d:Math.round((r.c-r.sys)*1000)/1000}))}
 function opSummary(){
@@ -2661,7 +2661,7 @@ const gdNm=id=>(gdList().find(g=>g.id===id)||{}).name||(id===BGD?'Gudang Utama':
 function gdNone(){return`<div class="card"><div class="empty">Belum ada gudang tambahan.<br><small class="mut">Tambah gudang lewat menu Gudang.</small></div><div style="text-align:center;margin-top:10px"><button class="btn pri" onclick="go('mgudang')">Buka menu Gudang</button></div></div>`}
 function lgRows(){
  const L=gdList(),q=LG.q.toLowerCase();
- return(D.products||[]).filter(p=>p.trackStock!==false&&p.active!==false&&(!q||((p.name||'')+' '+(p.cat||'')).toLowerCase().includes(q))).map(p=>({p,g:L.map(x=>gdQty(p,x.id)),tot:+p.stock||0})).filter(r=>!LG.nol||r.tot!==0||r.g.some(x=>x!==0)).sort((a,b)=>String(a.p.name).localeCompare(String(b.p.name)));
+ return(D.products||[]).filter(p=>p.trackStock!==false&&(p.active!==false||p.bahan)&&(!q||((p.name||'')+' '+(p.cat||'')).toLowerCase().includes(q))).map(p=>({p,g:L.map(x=>gdQty(p,x.id)),tot:+p.stock||0})).filter(r=>!LG.nol||r.tot!==0||r.g.some(x=>x!==0)).sort((a,b)=>String(a.p.name).localeCompare(String(b.p.name)));
 }
 function vLapGudang(){
  const L=gdList();if(!L.length)return gdNone();
@@ -2750,7 +2750,7 @@ function lkTable(){
 function lkRender(){const e=document.getElementById('lkt');if(e)e.innerHTML=lkTable()}
 function lkCsv(){csv('Laporan-Stok'+(LKS.g?'-'+gdNm(LKS.g):''),[['Barang','Kategori','Satuan','Stok awal','Masuk','Keluar','Koreksi','Stok akhir'],...lkData().map(r=>[r.p.name,r.p.cat||'',r.p.unit||'',r.awal,r.masuk,r.keluar,r.koreksi,r.akhir])])}
 function lsGroups(){
- const L=(D.products||[]).filter(p=>p.trackStock!==false&&p.active!==false||p.trackStock!==false&&(+p.stock||0)!==0);
+ const L=(D.products||[]).filter(p=>p.trackStock!==false&&(p.active!==false||p.bahan)||p.trackStock!==false&&(+p.stock||0)!==0);
  const g=p=>p.bahan?((p.recipe||[]).length?'semi':'mentah'):'jadi';
  const rows=L.map(p=>{const st=+p.stock||0,h=+p.cogs||0;return{id:p.id,n:p.name||'',cat:p.cat||'Umum',u:p.unit||'',st,h,v:Math.round(st*h),g:g(p),gd:gdList().map(x=>gdQty(p,x.id))}});
  return rows;
@@ -2785,7 +2785,7 @@ function vMProduk(){
  if(!PM.k)PM.k='jual';
  const q=PM.q.toLowerCase(),isB=PM.k==='bahan',isR=PM.k==='resep';
  const grp=D.products.filter(p=>isB?!!p.bahan:!p.bahan),cats=[...new Set(grp.map(p=>p.cat||'Umum'))].sort();
- const low=grp.filter(p=>p.active!==false&&(+p.stock||0)<=(+p.minStock||0)&&p.trackStock!==false);
+ const low=grp.filter(p=>(p.active!==false||p.bahan)&&(+p.stock||0)<=(+p.minStock||0)&&p.trackStock!==false);
  const rec=D.products.filter(hasRec);
   const kpi=isR?`<div class="kg"><div class="kc"><small>Produk beresep</small><b>${rec.length}</b></div><div class="kc"><small>Bahan baku terdaftar</small><b>${D.products.filter(p=>p.bahan).length}</b></div></div>`
   :`<div class="kg"><div class="kc"><small>Jumlah ${isB?'bahan baku':'produk'}</small><b>${grp.length}</b></div><div class="kc"><small>Stok menipis</small><b style="color:var(--${low.length?'bad':'ok'})">${low.length}</b></div><div class="kc"><small>Nilai stok (HPP)</small><b>${rp(sum(grp,p=>(+p.stock||0)*(+p.cogs||0)))}</b></div></div>`;
