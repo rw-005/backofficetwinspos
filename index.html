@@ -847,6 +847,14 @@ async function cbLoad(quiet){
  const ae=document.activeElement;
  if(!(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))&&!document.getElementById('dlg').classList.contains('on'))render();
 }
+async function cbRefresh(kodes){
+ await Promise.all(CB.list.filter(c=>kodes.includes(c.kode)).map(async c=>{
+  const o=CB.data[c.kode]||{};
+  try{const x=await cbPull(c);CB.data[c.kode]={D:x.D,name:x.name,url:x.url,at:Date.now()}}
+  catch(e){CB.data[c.kode]={err:e.message,at:Date.now(),D:o.D,name:o.name,url:o.url}}
+ }));
+ CB.memo={};CBM=null;
+}
 CB.form={i:-1,n:'',k:'',h:''};
 function vCabDaf(){
  const F=CB.form,ed=F.i>=0,rows=CB.list.map((c,i)=>{const x=CB.data[c.kode]||{};return`<tr><td><b>${esc(c.n)}</b></td><td>${esc(c.kode)}</td><td>${esc(c.hp)}</td><td>${x.err?`<span style="color:var(--bad)">${esc(x.err)}</span>`:x.D?'Terhubung'+(x.name?' · '+esc(x.name):''):'Belum dimuat'}</td><td class="r"><button class="btn sm" onclick="cbEdit(${i})">Ubah</button> <button class="btn sm" onclick="cbDel(${i})">Hapus</button></td></tr>`}).join('');
@@ -1070,17 +1078,18 @@ async function ckGo(){
  if(!pl.T.length){CK.err='Pilih minimal satu cabang tujuan.';return render()}
  if(!await cfm('Kirim '+pl.ps.length+' produk ke '+pl.T.length+' cabang? Data cabang dimuat ulang dulu supaya produk yang sudah ada tidak dobel.','Kirim'))return;
  CK.busy=true;render();
- CB.busy=false;try{await cbLoad(true)}catch(e){}
+ try{await cbRefresh(pl.T.map(e=>e.k))}catch(e){}
  pl=ckPlan();let ok=0;
  for(const r of pl.rows){
   const it=r.add.map(p=>ckMk(p).o),res={n:r.e.n,add:0,skip:r.skip,err:''};
   try{for(let i=0;i<it.length;i+=20){await cbWritePost(r.e,'product_bulk',{items:it.slice(i,i+20)});res.add+=Math.min(20,it.length-i)}}
   catch(e){res.err=e.message+(res.add?' (sebagian sudah masuk: '+res.add+')':'')}
+  if(res.add){const dd=CB.data[r.e.k]&&CB.data[r.e.k].D;if(dd){dd.products=(dd.products||[]).concat(it.slice(0,res.add));CB.memo={};CBM=null}}
   if(!res.err)ok++;CK.res.push(res);
  }
  CK.busy=false;CK.sel={};
  CK.msg=ok+' dari '+pl.rows.length+' cabang selesai.';
- CB.busy=false;await cbLoad(true);render();
+ render();
 }
 function cbAgg(e){
  if(!e.D)return null;
