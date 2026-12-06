@@ -387,7 +387,8 @@ const p2=n=>String(n).padStart(2,'0');
 const pct=v=>(isFinite(v)?v:0).toFixed(1)+'%';
 const DAYN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const METHODS={tunai:'Tunai',qris:'QRIS',debit:'Kartu Debit',kredit:'Kartu Kredit',transfer:'Transfer Bank',ewallet:'E-Wallet',kasbon:'Kasbon',komplimen:'Komplimen',faktur:'Faktur Penjualan',dp:'DP Pesanan'};
-const CH={shopee:'ShopeeFood',grab:'GrabFood',gofood:'GoFood'};
+const CH0={shopee:'ShopeeFood',grab:'GrabFood',gofood:'GoFood'},CH={...CH0};
+function chSync(l){Object.keys(CH).forEach(k=>{if(!(k in CH0))delete CH[k]});(Array.isArray(l)?l:[]).forEach(x=>{if(x&&x.k&&x.n&&!(x.k in CH0))CH[x.k]=String(x.n)})}
 const METHODS_BASE={...METHODS};
 function bxApply(o){
  const l=(o&&Array.isArray(o.pmx))?o.pmx:[];
@@ -1412,6 +1413,7 @@ function lgStart(){clearInterval(LGT);LGI=0;if(document.querySelectorAll('.lgsl 
 
 const ini=n=>String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'TP';
 function render(){
+ try{chSync(D&&D.outlet&&D.outlet.chx)}catch(_){}
  if(!baseUrl()||!cfg.hp||!cfg.pin||!D){
   $('#app').innerHTML=`<div class="lgs"><div class="lgl">${lgArt()}</div><div class="lgr"><div class="lockbox"><div class="logo" style="color:var(--pri)">TWINS<span style="color:var(--tx)">POS</span></div><p class="mut">Masuk dengan nomor HP dan PIN.</p>
   ${API_URL?'':`<label>Kode Toko (cukup diisi sekali)</label><input id="u" autocomplete="off" value="${esc(cfg.kode||cfg.url||'')}" placeholder="6 digit dari TWINS POS">`}
@@ -2870,7 +2872,7 @@ function prodForm(id,asBahan){
  <div class="hint">Kalau “Hitung stok produk ini” <b>mati</b>, bahan terpotong otomatis setiap produk terjual di kasir. Kalau <b>hidup</b>, stok produk dihitung sendiri dan bahan dipotong saat Anda mencatat <b>Produksi</b>.</div></div></div>
  <div id="f_chw" style="display:none"></div>
   ${id&&!p.bahan?`<div style="margin:10px 0"><button class="btn sm" onclick="ovForm('${id}')">Atur varian, topping &amp; resepnya…</button><div class="hint">${(p.variants||[]).length} varian, ${(p.toppings||[]).length} topping. Simpan dulu perubahan produk ini sebelum membuka.</div></div>`:(!id&&!p.bahan?`<div class="hint" style="margin:10px 0">Varian, topping &amp; resep: tekan <b>Simpan &amp; atur varian/topping</b> di bawah, produk disimpan lalu pengaturannya langsung terbuka.</div>`:'')}
- ${chk('f_trk','Hitung stok produk ini',p.trackStock!==false||!!p.bahan)}${chk('f_act','Aktif dijual di kasir',p.active!==false)}
+ ${chk('f_trk','Hitung stok produk ini',p.trackStock!==false||!!p.bahan)}${chk('f_act','Aktif dijual di kasir',p.active!==false)}${p.bahan?'':chk('f_ntx','Bebas pajak (produk ini tidak dikenai pajak)',!!p.ntx)}
  <div class="acts2"><button class="btn pri" onclick="saveProd('${id||''}',this)">Simpan</button>${!id?`<button class="btn" onclick="saveProd('',this,true)">Simpan &amp; atur varian/topping</button>`:''}${id?`<button class="btn del" onclick="delProd('${id}')">Hapus</button>`:''}<button class="btn" onclick="closeDlg()">Batal</button></div>`);
 }
 function saveProd(id,btn,thenOv){
@@ -2884,7 +2886,7 @@ function saveProd(id,btn,thenOv){
  const srows=bhn?recRows():[],sry=+v('f_ry')||0;
  if(srows.length&&!(sry>0)){alert('Isi berapa satuan yang dihasilkan resep ini');return}
  const srec=srows.map(r=>({id:r.id,q:+(r.q/sry).toFixed(6)})),scost=srec.length?+sum(srec,r=>{const b=D.products.find(x=>x.id===r.id);return r.q*(b?+b.cogs||0:0)}).toFixed(2):0;
- const pr={id:nid,name,sku:v('f_sku').trim(),barcode:v('f_sku').trim(),cat:v('f_cat').trim()||'Umum',unit:v('f_unit').trim()||'pcs',price:bhn?0:+price,cogs:(!bhn&&(old.paket||[]).length)?pkCostVal(old.paket):(!bhn&&ck('f_rauto')&&recRows().length)?recCostVal():(bhn&&srec.length&&!(+old.stock>0))?scost:(+v('f_cogs')||0),stock:id?(old.stock||0):(+v('f_stock')||0),minStock:+v('f_min')||0,trackStock:bhn?true:((old.paket||[]).length?false:ck('f_trk')),active:ck('f_act'),bahan:bhn,recipe:bhn?srec:((old.paket||[]).length?[]:recRows()),...(bhn?{ryield:srec.length?sry:0,semi:srec.length>0}:{}),recAuto:ck('f_rauto'),units:unr.list,updated:Date.now(),initStock:id?0:(+v('f_stock')||0)};
+ const pr={id:nid,ntx:(!bhn&&ck('f_ntx'))?1:0,name,sku:v('f_sku').trim(),barcode:v('f_sku').trim(),cat:v('f_cat').trim()||'Umum',unit:v('f_unit').trim()||'pcs',price:bhn?0:+price,cogs:(!bhn&&(old.paket||[]).length)?pkCostVal(old.paket):(!bhn&&ck('f_rauto')&&recRows().length)?recCostVal():(bhn&&srec.length&&!(+old.stock>0))?scost:(+v('f_cogs')||0),stock:id?(old.stock||0):(+v('f_stock')||0),minStock:+v('f_min')||0,trackStock:bhn?true:((old.paket||[]).length?false:ck('f_trk')),active:ck('f_act'),bahan:bhn,recipe:bhn?srec:((old.paket||[]).length?[]:recRows()),...(bhn?{ryield:srec.length?sry:0,semi:srec.length>0}:{}),recAuto:ck('f_rauto'),units:unr.list,updated:Date.now(),initStock:id?0:(+v('f_stock')||0)};
  Promise.resolve(safe(async()=>{await push('product',pr);okSave=true;if(thenOv&&!D.products.some(x=>x.id===nid))D.products.push({...pr,variants:[],toppings:[]})},btn)).then(()=>{if(thenOv&&okSave&&!bhn)setTimeout(()=>ovForm(nid),30)});
 }
 
@@ -5467,7 +5469,7 @@ function pktSave(id,btn){
 }
 
 /* ---------- Biaya & Metode Bayar (sinkron dengan kasir) ---------- */
-const BXD={mdr:['qris','debit','kredit','transfer','ewallet'],chan:Object.keys(CH)};
+const BXD={mdr:['qris','debit','kredit','transfer','ewallet'],get chan(){return Object.keys(CH)}};
 function bxFees(){const f=(D.outlet&&D.outlet.fees)||{};return f}
 function vMBayar(){
  const F=bxFees(),mg=(k,a)=>((F.mdr||{})[k]||{})[a]||0,cg=(k,a)=>((F.chan||{})[k]||{})[a]||0,l=pmxL();
@@ -5476,6 +5478,7 @@ function vMBayar(){
  <div class="tw">${l.length?`<table><tr><th>Nama</th><th class="r">Potongan %</th><th class="r">Tambahan Rp</th><th>Dicatat sebagai</th><th>Status</th><th></th></tr>${l.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td class="r">${+x.pct||0}%</td><td class="r">${rp(+x.flat||0)}</td><td>${x.kind==='svc'?'Komisi platform':'MDR'}</td><td>${x.active===false?'<span class="badge">Nonaktif</span>':'<span class="badge ok">Aktif</span>'}</td><td class="r"><button class="btn sm" onclick="bxForm('${esc(x.id)}')">Ubah</button></td></tr>`).join('')}</table>`:'<div class="empty">Belum ada metode tambahan. Contoh: ShopeePay, OVO, Voucher.</div>'}</div></div>
  <div class="card"><h4>Potongan Metode Bayar (MDR)</h4><p>Dipotong penyedia pembayaran dari uang yang diterima toko. Tagihan pelanggan tidak berubah.</p>
  <div class="g2">${BXD.mdr.map(k=>fld('bx_m_'+k+'_p',METHODS[k]+' · persen (%)',mg(k,'pct'),'number')+fld('bx_m_'+k+'_f',METHODS[k]+' · tambahan Rp per transaksi',mg(k,'flat'),'number')).join('')}</div></div>
+ <div class="card"><div class="tool"><b>Marketplace / Platform Online</b><button class="btn pri" style="margin-left:auto" onclick="chbForm()">${ic('plus',16)} Tambah Marketplace</button></div><p>Selain ShopeeFood, GrabFood, GoFood. Setelah ditambah, marketplace muncul di kasir setelah sinkron, dan bisa diberi harga per produk serta potongan di bawah.</p>${((D.outlet&&D.outlet.chx)||[]).length?`<table><tr><th>Nama</th><th></th></tr>${D.outlet.chx.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td class="r"><button class="btn sm" onclick="chbDel('${esc(x.k)}')">Hapus</button></td></tr>`).join('')}</table>`:'<div class="empty">Belum ada marketplace tambahan. Contoh: Tokopedia, TikTok Shop.</div>'}</div>
  <div class="card"><h4>Potongan Platform Online</h4><p>Dipotong platform dari tiap pesanan online.</p>
  ${BXD.chan.map(k=>`<div style="margin-bottom:10px"><b>${CH[k]}</b><div class="g2">${fld('bx_c_'+k+'_s','Komisi / biaya layanan (% dari penjualan)',cg(k,'svc'),'number')}${fld('bx_c_'+k+'_a','Biaya administrasi (Rp per pesanan)',cg(k,'adm'),'number')}${fld('bx_c_'+k+'_o','Ongkir ditanggung toko (Rp per pesanan)',cg(k,'ship'),'number')}</div></div>`).join('')}</div>
  <div class="acts2"><button class="btn pri" onclick="bxSave(this)">Simpan Potongan</button></div>`;
@@ -5488,6 +5491,15 @@ function bxReadFees(){
 }
 function bxPush(fees,pmx,btn){return safe(()=>push('outlet',{...(D.outlet||{}),fees,pmx,fts:Date.now()}),btn)}
 function bxSave(btn){bxPush(bxReadFees(),pmxL(),btn)}
+function chbForm(){dlg(`<h3>Tambah Marketplace</h3><div class="g1">${fld('chb_n','Nama marketplace (mis. Tokopedia)','')}</div><div class="acts2"><button class="btn pri" onclick="chbSave(this)">Simpan</button><button class="btn" onclick="closeDlg()">Batal</button></div>`)}
+function chbPush(l,btn){return safe(async()=>{await push('outlet',{...(D.outlet||{}),chx:l,cts:Date.now()});D.outlet=D.outlet||{};D.outlet.chx=l;D.outlet.cts=Date.now();chSync(l);closeDlg();render()},btn)}
+function chbSave(btn){const n=v('chb_n').trim().slice(0,30);if(!n){alert('Isi nama marketplace');return}
+ if(Object.values(CH).some(x=>x.toLowerCase()===n.toLowerCase())){alert('Nama itu sudah ada');return}
+ const l=((D.outlet&&D.outlet.chx)||[]).concat([{k:'mk'+Date.now().toString(36),n}]);chbPush(l,btn)}
+async function chbDel(k){const used=(D.tx||[]).some(t=>t.channel===k);
+ if(used){alert('Marketplace ini sudah dipakai transaksi, jadi tidak bisa dihapus. Nonaktifkan lewat pengaturan Ojek Online di kasir.');return}
+ if(!await cfm('Hapus marketplace '+(CH[k]||'')+'?'))return;
+ chbPush(((D.outlet&&D.outlet.chx)||[]).filter(x=>x.k!==k))}
 function bxForm(id){
  const x=pmxL().find(y=>y.id===id)||{name:'',pct:0,flat:0,active:true};
  dlg(`<h3>${id?'Ubah':'Tambah'} Metode Bayar</h3><div class="g2">${fld('bx_n','Nama (mis. ShopeePay)',x.name)}${fld('bx_p','Potongan (%) dari nominal',x.pct,'number')}${fld('bx_f','Potongan tambahan Rp per transaksi',x.flat,'number')}<div><label>Dicatat sebagai</label><select id="bx_k"><option value="mdr" ${x.kind!=='svc'?'selected':''}>Biaya metode bayar (MDR)</option><option value="svc" ${x.kind==='svc'?'selected':''}>Komisi / biaya platform</option></select></div><div><label>Status</label><select id="bx_a"><option value="1" ${x.active!==false?'selected':''}>Aktif (tampil di kasir)</option><option value="0" ${x.active===false?'selected':''}>Nonaktif</option></select></div></div>
