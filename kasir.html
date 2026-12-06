@@ -1186,12 +1186,12 @@ function calc(items,manual,type,o){
  const sp=+st.servicePct||0,tp=+st.taxPct||0,incl=st.taxMode==='incl';
  const svc=(sp>0&&(!st.serviceDineOnly||type==='dine'))?Math.round(net*sp/100):0;
  const base=net+svc;
- let fr=1;if(tp>0&&sub>0){const nx=sum(items,i=>{const p=db.products.find(x=>x.id===i.pid);return p&&p.ntx?i.qty*i.price:0});if(nx>0)fr=Math.max(0,(sub-nx)/sub)}
- const baseT=base*fr;
- const tax=tp>0?(incl?Math.round(baseT*tp/(100+tp)):Math.round(baseT*tp/100)):0;
+ let tax=0,txr=null;const rs=new Set();
+ {const rt=items.map(i=>{const p=db.products.find(x=>x.id===i.pid),own=p&&p.tx!=null&&p.tx!==''&&!isNaN(+p.tx)?Math.max(0,+p.tx):null;return own!=null?own:(p&&p.ntx?0:tp)});
+  if(rt.some(r=>r>0)&&sub>0){const w=items.map(i=>i.qty*i.price);rt.forEach((r,k)=>{if(r>0&&w[k]>0){const b=base*w[k]/sub;tax+=incl?b*r/(100+r):b*r/100;rs.add(r)}});tax=Math.round(tax);txr=rs.size===1?[...rs][0]:Math.round(tax/Math.max(1,incl?base-tax:base)*1000)/10}}
  const raw=base+(incl?0:tax);
  const total=Math.max(0,roundAmt(raw));
- return{sub,auto,names,gifts,vch,vcode,pt,ptUsed,man,net,svc,svcPct:svc?sp:0,tax,taxPct:tax?tp:0,taxIncl:incl,rounding:total-raw,total};
+ return{sub,auto,names,gifts,vch,vcode,pt,ptUsed,man,net,svc,svcPct:svc?sp:0,tax,taxPct:tax?txr:0,taxIncl:incl,rounding:total-raw,total};
 }
 const vpL=(c,cls)=>(c.vch?`<div${cls}><span>Voucher ${esc(c.vcode)}</span><span>-${rp(c.vch)}</span></div>`:'')+(c.pt?`<div${cls}><span>Poin (${c.ptUsed})</span><span>-${rp(c.pt)}</span></div>`:'');
 function vpModal(){
@@ -2095,7 +2095,7 @@ function rcDef(){return{hdr:[{t:'{nama}',s:'n',a:'c'},{t:'{alamat}',s:'n',a:'c'}
 function rcGet(){
  if(window._rcPrev)return window._rcPrev;
  const r=db.settings.rc||{},d=rcDef();
- const o={hdr:Array.isArray(r.hdr)?r.hdr:d.hdr,ftr:Array.isArray(r.ftr)?r.ftr:d.ftr,cashier:r.cashier!==false,type:r.type!==false,totalBold:!!r.totalBold,logo:r.logo||null,logoSrc:r.logoSrc||'',logoSize:r.logoSize||'m',logoMode:r.logoMode||'t'};
+ const o={hdr:Array.isArray(r.hdr)?r.hdr:d.hdr,ftr:Array.isArray(r.ftr)?r.ftr:d.ftr,cashier:r.cashier!==false,type:r.type!==false,totalBold:!!r.totalBold,zProd:r.zProd!==false,logo:r.logo||null,logoSrc:r.logoSrc||'',logoSize:r.logoSize||'m',logoMode:r.logoMode||'t'};
  if(!Array.isArray(r.hdr)&&r.nameStyle)o.hdr[0].s={bold:'b',big:'lb'}[r.nameStyle]||'n';
  return o;
 }
@@ -2381,7 +2381,7 @@ function rcRows(k){return RCE[k].map((l,i)=>`<div style="margin:0 0 10px;padding
 function rcRender(){
  const h=$('#rc_h'),f=$('#rc_f'),o=$('#rc_o');if(!h||!RCE)return;
  h.innerHTML=rcRows('hdr');f.innerHTML=rcRows('ftr');
- o.innerHTML=`<label><input type="checkbox" ${RCE.cashier?'checked':''} onchange="rcOpt('cashier',this.checked)"> Tampilkan nama kasir</label><br><label><input type="checkbox" ${RCE.type?'checked':''} onchange="rcOpt('type',this.checked)"> Tampilkan tipe order</label><br><label><input type="checkbox" ${RCE.totalBold?'checked':''} onchange="rcOpt('totalBold',this.checked)"> Baris TOTAL tebal</label>`;
+ o.innerHTML=`<label><input type="checkbox" ${RCE.cashier?'checked':''} onchange="rcOpt('cashier',this.checked)"> Tampilkan nama kasir</label><br><label><input type="checkbox" ${RCE.type?'checked':''} onchange="rcOpt('type',this.checked)"> Tampilkan tipe order</label><br><label><input type="checkbox" ${RCE.totalBold?'checked':''} onchange="rcOpt('totalBold',this.checked)"> Baris TOTAL tebal</label><br><label><input type="checkbox" ${RCE.zProd?'checked':''} onchange="rcOpt('zProd',this.checked)"> Z-Report tutup kasir: tampilkan daftar produk terjual</label>`;
  rcLogoUI();rcPrev();
 }
 function rcPrev(){
@@ -2668,9 +2668,10 @@ function zText(sh){
  const anyR=Object.keys(METHODS).filter(m=>c.rby[m]);
  anyR.length?anyR.forEach(m=>L.push(lr(' '+METHODS[m],'-'+num(c.rby[m])))):L.push(' (tidak ada)');
  L.push(hr,lr('Tunai masuk',num(c.by.tunai)),lr('Refund tunai','-'+num(c.rby.tunai)),lr('Uang masuk lain','+'+num(c.cin)),lr('Pengeluaran kas','-'+num(c.cout)),lr('Kas seharusnya',num(c.expected)),lr('Uang fisik',sh.auto?'otomatis':num(sh.counted)),lr('Selisih',d===0?'PAS':(d>0?'LEBIH ':'MINUS ')+num(Math.abs(d))),hr);
- const sp=shiftProd(sh);L.push('PENJUALAN PRODUK');
+ const sp=shiftProd(sh),zp=!(db.settings.rc&&db.settings.rc.zProd===false);
+ if(!zp)L.push(lr('Total item',fq(sum(sp,x=>x[1].q))),hr);else{L.push('PENJUALAN PRODUK');
  sp.length?grpCat(Object.fromEntries(sp)).forEach(([c,x])=>{L.push('['+c.toUpperCase()+']');x.list.forEach(([n,o])=>{L.push(...f.wrap(n));L.push(lr('  '+fq(o.q)+' '+o.unit+' x',num(o.rev)))});L.push(lr(' Subtotal '+c,num(x.rev)))}):L.push(' (tidak ada)');
- L.push(hr,lr('Total item',fq(sum(sp,x=>x[1].q))),hr);
+ L.push(hr,lr('Total item',fq(sum(sp,x=>x[1].q))),hr)}
  return L.join('\n');
 }
 function doCloseShift(){
@@ -3265,8 +3266,8 @@ function chRowV(p,k){const c=(p.chp||{})[k],m=(p.chm||{})[k];return c>0?['price'
 function chBox(p){
  return`<div class="obox" id="chbox"><label>Harga & markup per platform online <span class="mut">(opsional)</span></label><div class="mut" style="font-size:12.5px;margin:-2px 0 8px">Atur sendiri per produk: harga pas, naik persen, atau naik nominal. "Ikut markup umum" = pakai Pengaturan Online. Varian dan topping tetap ditambahkan.</div><label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="mkuc" ${p.mku?'checked':''}> Kena markup umum (dipakai bila pengaturan Online = hanya produk dicentang)</label>${Object.keys(CH).map(k=>{const [t,v]=chRowV(p,k);return`<div class="chr" data-ch="${k}" style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="width:84px;flex:none">${CH[k]}</span><select class="chs" style="flex:1;min-width:0">${selOpt(t,[['auto','Ikut markup umum'],['price','Harga pas (Rp)'],['pct','Naik persen (%)'],['rp','Naik nominal (Rp)']])}</select><input class="chpi" type="number" step="any" inputmode="decimal" style="width:90px" value="${v}" oninput="const s=this.parentNode.querySelector('.chs');if(s.value==='auto'&&this.value)s.value='price'"></div>`}).join('')}</div>`;
 }
-function ntxBox(p){return`<div class="obox"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="ntxc" ${p.ntx?'checked':''}> Bebas pajak (produk ini tidak dikenai pajak)</label><div class="mut" style="font-size:12.5px;margin-top:6px">Pajak toko diatur di Pengaturan → Pajak. Produk yang dicentang tidak ikut dihitung pajaknya.</div></div>`}
-function ntxRead(){const e=document.getElementById('ntxc');return !!(e&&e.checked)}
+function ntxBox(p){const v=(p.tx!=null&&p.tx!==''&&!isNaN(+p.tx))?+p.tx:(p.ntx?0:'');return`<div class="obox"><label>Pajak produk (%) <span class="mut">(opsional)</span></label><input id="txp" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="Kosong = ikut pajak toko" value="${v}"><div class="mut" style="font-size:12.5px;margin-top:6px">Kosong: ikut pajak di Pengaturan → Pajak. Isi 0: bebas pajak. Isi angka (mis. 11): produk ini kena pajak sebesar itu, walau pajak toko 0%.</div></div>`}
+function ntxRead(){const e=document.getElementById('txp');const x=e?parseFloat(e.value):NaN;return isNaN(x)?null:Math.min(100,Math.max(0,x))}
 function mkuRead(){const e=document.getElementById('mkuc');return !!(e&&e.checked)}
 function chRead(){const a={},m={};document.querySelectorAll('#chbox .chr').forEach(r=>{const k=r.dataset.ch,t=r.querySelector('.chs').value,v=parseFloat(r.querySelector('.chpi').value);if(!(v>0))return;if(t==='price')a[k]=Math.round(v);else if(t==='pct'||t==='rp')m[k]={m:t,v:+v.toFixed(2)}});return{chp:a,chm:m}}
 function unRowHTML(r){
@@ -3305,7 +3306,7 @@ function prodForm(id){
   if(isNaN(o.price)||isNaN(o.cogs))return'Harga jual dan harga modal harus berupa angka';
   const vs=optRead('v','varian');if(vs.err){toast(vs.err);return vs.err}
   const ts=optRead('t','topping');if(ts.err){toast(ts.err);return ts.err}
-  {const cr=chRead();o.chp=cr.chp;o.chm=cr.chm}o.mku=mkuRead();o.ntx=ntxRead()?1:0;
+  {const cr=chRead();o.chp=cr.chp;o.chm=cr.chm}o.mku=mkuRead();o.tx=ntxRead();o.ntx=0;
   const un=unRead(o.unit);if(un.err){toast(un.err);return un.err}o.units=un.list;
   const pk=pkRead();o.paket=pk;if(pk.length){o.track='false';o.cogs=Math.round(pk.reduce((a,r)=>{const b=db.products.find(x=>x.id===r.pid);return a+r.q*(b?(b.recipe&&b.recipe.length&&b.notrack?rcost(b.recipe):+b.cogs||0):0)},0))}
   o.notrack=o.track!=='true';delete o.track;o.vabs=o.vmode==='abs';delete o.vmode;
