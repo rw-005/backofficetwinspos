@@ -598,7 +598,7 @@ if(cfg.theme)document.documentElement.dataset.theme=cfg.theme;
 document.documentElement.dataset.nav=cfg.nav||'bottom';document.documentElement.dataset.dock=cfg.dock||'hide';
 const saveCfg=()=>{try{localStorage.setItem(LK,JSON.stringify(cfg))}catch(e){}};
 let D=null,CUR=null,loadedAt=0,tab='ring',P={k:'today',from:'',to:''},busy=false,timer=null;
-const DT={mode:'nota',kasir:'',status:'',q:''},PP={q:'',cat:'',k:'rev',d:-1},PK={k:''},PM={q:'',cat:'',low:false,k:'jual'},SL={q:'',type:''};
+const DT={mode:'nota',kasir:'',status:'',q:''},PP={q:'',cat:'',k:'rev',d:-1},PK={k:''},PM={q:'',cat:'',low:false,nt:false,k:'jual'},SL={q:'',type:''};
 
 function subInfo(){
  const s=FT.sampai;let st='ok',tx='Aktif',sub='Langganan aktif';
@@ -2793,13 +2793,13 @@ function vMProduk(){
   :`<div class="kg"><div class="kc"><small>Jumlah ${isB?'bahan baku':'produk'}</small><b>${grp.length}</b></div><div class="kc"><small>Stok menipis</small><b style="color:var(--${low.length?'bad':'ok'})">${low.length}</b></div><div class="kc"><small>Nilai stok (HPP)</small><b>${rp(sum(grp,p=>(+p.stock||0)*(+p.cogs||0)))}</b></div></div>`;
  const search=`<input placeholder="Cari nama, kategori, kode…" value="${esc(PM.q)}" oninput="PM.q=this.value;mpRows()">`;
  const catSel=`<select onchange="PM.cat=this.value;mpRows()"><option value="">Semua kategori</option>${cats.map(c=>`<option value="${esc(c)}" ${PM.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
- const lowBtn=`<button class="btn ${PM.low?'on':''}" onclick="PM.low=!PM.low;render()">Stok menipis</button>`;
+ const lowBtn=`<button class="btn ${PM.low?'on':''}" onclick="PM.low=!PM.low;render()">Stok menipis</button>`+(()=>{const n=D.products.filter(p=>pmKind(p)&&p.trackStock===false).length;return n?`<button class="btn ${PM.nt?'on':''}" onclick="PM.nt=!PM.nt;render()">Tanpa stok (${n})</button>`:''})();
  const tool=isR?`<div class="tool">${search}<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="rsOpen()">${ic('plus',16)} Impor Resep</button><button class="btn pri" onclick="prodnForm()">${ic('plus',16)} Catat Produksi</button></span></div>`
-  :isB?`<div class="tool">${search}${catSel}${lowBtn}<button class="btn" id="psbtn" style="display:${Object.keys(PSEL).length?'':'none'};color:var(--bad)" onclick="psDelOpen()">Hapus terpilih (${Object.keys(PSEL).length})</button><button class="btn" onclick="exportMProduk()">${ic('dl',16)} Excel</button><button class="btn" onclick="bhOpen()">${ic('plus',16)} Impor Bahan Baku</button><button class="btn" onclick="bkOpen()">${ic('plus',16)} Isi Stok Massal</button><button class="btn pri" onclick="prodForm('',true)">${ic('plus',16)} Tambah Bahan Baku</button></div>`
-  :`<div class="tool">${search}${catSel}${lowBtn}<button class="btn" id="psbtn" style="display:${Object.keys(PSEL).length?'':'none'};color:var(--bad)" onclick="psDelOpen()">Hapus terpilih (${Object.keys(PSEL).length})</button><button class="btn" onclick="exportMProduk()">${ic('dl',16)} Excel</button><button class="btn" onclick="ipOpen()">${ic('plus',16)} Impor Produk</button><button class="btn" onclick="bkOpen()">${ic('plus',16)} Isi Stok Massal</button><button class="btn pri" onclick="prodForm()">${ic('plus',16)} Tambah Produk</button></div>`;
+  :isB?`<div class="tool">${search}${catSel}${lowBtn}<button class="btn" id="psbtn" style="display:${Object.keys(PSEL).length?'':'none'};color:var(--bad)" onclick="psDelOpen()">Hapus terpilih (${Object.keys(PSEL).length})</button><button class="btn" id="psbtn2" style="display:${Object.keys(PSEL).length?'':'none'}" onclick="psTrkOpen()">Aktifkan stok terpilih (${Object.keys(PSEL).length})</button><button class="btn" onclick="exportMProduk()">${ic('dl',16)} Excel</button><button class="btn" onclick="bhOpen()">${ic('plus',16)} Impor Bahan Baku</button><button class="btn" onclick="bkOpen()">${ic('plus',16)} Isi Stok Massal</button><button class="btn pri" onclick="prodForm('',true)">${ic('plus',16)} Tambah Bahan Baku</button></div>`
+  :`<div class="tool">${search}${catSel}${lowBtn}<button class="btn" id="psbtn" style="display:${Object.keys(PSEL).length?'':'none'};color:var(--bad)" onclick="psDelOpen()">Hapus terpilih (${Object.keys(PSEL).length})</button><button class="btn" id="psbtn2" style="display:${Object.keys(PSEL).length?'':'none'}" onclick="psTrkOpen()">Aktifkan stok terpilih (${Object.keys(PSEL).length})</button><button class="btn" onclick="exportMProduk()">${ic('dl',16)} Excel</button><button class="btn" onclick="ipOpen()">${ic('plus',16)} Impor Produk</button><button class="btn" onclick="bkOpen()">${ic('plus',16)} Isi Stok Massal</button><button class="btn pri" onclick="prodForm()">${ic('plus',16)} Tambah Produk</button></div>`;
  return kpi+`<div class="card">${tool}<div class="tw" id="mpt">${mpBody()}</div></div>`+(isR?pkCard():'');
 }
-function pmView(k){if(PM.k!==k){PM.k=k;PM.q='';PM.cat='';PM.low=false;PSEL={}}return vMProduk()}
+function pmView(k){if(PM.k!==k){PM.k=k;PM.q='';PM.cat='';PM.low=false;PM.nt=false;PSEL={}}return vMProduk()}
 function mpBody(){return PM.k==='resep'?mpTableR():PM.k==='bahan'?mpTableB(mpFiltered()):mpTable(mpFiltered())}
 const PG={};
 function pgLim(key,sig){const o=PG[key]||(PG[key]={sig:'',n:100});if(o.sig!==sig){o.sig=sig;o.n=100}return o.n}
@@ -2829,7 +2829,7 @@ function pkCard(){
 function pkCsv(){csv('Pemakaian-Bahan',[['Bahan','Satuan','Dari penjualan','Dari produksi','Total','Nilai HPP'],...pbRows().map(x=>[x.name,x.unit,x.sale,x.prod,x.q,x.val])])}
 function mpFiltered(){
  const q=PM.q.toLowerCase();
- return D.products.filter(p=>pmKind(p)&&(!PM.cat||p.cat===PM.cat)&&(!PM.low||(p.active!==false&&(+p.stock||0)<=(+p.minStock||0)&&p.trackStock!==false))&&(!q||(p.name+' '+(p.cat||'')+' '+(p.sku||'')).toLowerCase().includes(q)));
+ return D.products.filter(p=>pmKind(p)&&(!PM.cat||p.cat===PM.cat)&&(!PM.low||(p.active!==false&&(+p.stock||0)<=(+p.minStock||0)&&p.trackStock!==false))&&(!PM.nt||p.trackStock===false)&&(!q||(p.name+' '+(p.cat||'')+' '+(p.sku||'')).toLowerCase().includes(q)));
 }
 function mpRows(){const t=$('#mpt');if(t)t.innerHTML=mpBody();psUpd()}
 function mpTable(l){
@@ -2951,9 +2951,40 @@ let PSEL={};
 function psUpd(){
  const n=Object.keys(PSEL).length,b=document.getElementById('psbtn');
  if(b){b.style.display=n?'':'none';b.textContent='Hapus terpilih ('+n+')'}
+ const b2=document.getElementById('psbtn2');if(b2){b2.style.display=n?'':'none';b2.textContent='Aktifkan stok terpilih ('+n+')'}
 }
 function psTog(id,on){if(on)PSEL[id]=1;else delete PSEL[id];psUpd();const h=document.querySelector('#mpt th input[type=checkbox]');if(h){const l=mpFiltered();h.checked=l.length>0&&l.every(p=>PSEL[p.id])}}
 function psAll(on){mpFiltered().forEach(p=>{if(on)PSEL[p.id]=1;else delete PSEL[p.id]});mpRows();psUpd()}
+
+function psTrkSplit(){
+ const sel=Object.keys(PSEL).map(id=>D.products.find(p=>p.id===id)).filter(Boolean);
+ const off=sel.filter(p=>p.trackStock===false);
+ const skipP=off.filter(p=>(p.paket||[]).length),skipR=off.filter(p=>!(p.paket||[]).length&&(p.recipe||[]).length);
+ const ok=off.filter(p=>!(p.paket||[]).length&&!(p.recipe||[]).length);
+ return{sel,off,ok,skipP,skipR,already:sel.length-off.length};
+}
+function psTrkOpen(){
+ const r=psTrkSplit();
+ if(!r.sel.length)return;
+ if(!r.ok.length){alert('Tidak ada produk terpilih yang bisa diaktifkan stoknya.'+(r.already?'\n'+r.already+' produk sudah menghitung stok.':'')+(r.skipR.length?'\n'+r.skipR.length+' produk memakai resep (stok bahan yang terpotong), jadi tidak diubah.':'')+(r.skipP.length?'\n'+r.skipP.length+' produk berupa paket, jadi tidak diubah.':''));return}
+ const nm=r.ok.map(p=>p.name);
+ dlg(`<h3>Aktifkan stok ${r.ok.length} produk</h3>
+ <div class="mut" style="margin-bottom:10px">${esc(nm.slice(0,12).join(', '))}${nm.length>12?' dan '+(nm.length-12)+' lainnya':''}</div>
+ <div class="hint" style="margin:0 0 10px">Produk ini akan menghitung stok dan ikut berkurang saat terjual di semua kasir. Stok awal mengikuti angka yang tercatat sekarang (biasanya 0). Isi jumlah stoknya setelah ini lewat <b>Isi Stok Massal</b>.</div>
+ ${r.already||r.skipR.length||r.skipP.length?`<div class="note" style="margin-bottom:10px">Tidak ikut diubah: ${[r.already?r.already+' sudah menghitung stok':'',r.skipR.length?r.skipR.length+' memakai resep (stok bahan yang terpotong)':'',r.skipP.length?r.skipP.length+' paket':''].filter(Boolean).join(', ')}.</div>`:''}
+ <div class="acts2"><button class="btn pri" onclick="psTrkRun(this)">Aktifkan ${r.ok.length} produk</button><button class="btn" onclick="closeDlg()">Batal</button></div>`);
+}
+async function psTrkRun(btn){
+ const r=psTrkSplit(),ps=r.ok;if(!ps.length){closeDlg();return}
+ btn.disabled=true;let n=0;
+ try{
+  for(const p of ps){btn.textContent='Mengaktifkan '+n+'/'+ps.length+'…';await push('product',{id:p.id,name:p.name,trackStock:true,updated:Date.now()});p.trackStock=true;delete PSEL[p.id];n++}
+  closeDlg();JC=null;PM.nt=false;render();
+ }catch(e){
+  btn.disabled=false;btn.textContent='Ulangi';JC=null;render();
+  alert('Berhenti setelah '+n+' dari '+ps.length+' produk: '+e.message+'\n\nYang sudah berhasil tetap aktif. Pilih lagi sisanya lalu ulangi.')
+ }
+}
 function psDelOpen(){
  const ids=Object.keys(PSEL).filter(id=>D.products.some(p=>p.id===id));if(!ids.length)return;
  const names=ids.map(nameOf),used=D.products.filter(p=>!ids.includes(p.id)&&[...(p.recipe||[]),...(p.paket||[])].some(r=>ids.includes(r.id||r.pid)));
