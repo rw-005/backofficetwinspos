@@ -2976,9 +2976,22 @@ function psTrkOpen(){
 }
 async function psTrkRun(btn){
  const r=psTrkSplit(),ps=r.ok;if(!ps.length){closeDlg();return}
- btn.disabled=true;let n=0;
+ btn.disabled=true;let n=0,mode='bulk';
  try{
-  for(const p of ps){btn.textContent='Mengaktifkan '+n+'/'+ps.length+'…';await push('product',{id:p.id,name:p.name,trackStock:true,updated:Date.now()});p.trackStock=true;delete PSEL[p.id];n++}
+  for(let i=0;i<ps.length;){
+   btn.textContent='Mengaktifkan '+n+'/'+ps.length+'…';
+   if(mode==='bulk'){
+    const ch=ps.slice(i,i+500);
+    try{await pushPost('product_trk_bulk',{ids:ch.map(p=>p.id),on:true})}
+    catch(e){
+     if(!/tidak dikenal/i.test(e.message))throw e;   // Code.gs lama belum punya kiriman massal: satu per satu
+     mode='one';continue;
+    }
+    ch.forEach(p=>{p.trackStock=true;delete PSEL[p.id]});n+=ch.length;i+=ch.length;
+   }else{
+    const p=ps[i];await push('product',{id:p.id,name:p.name,trackStock:true,updated:Date.now()});p.trackStock=true;delete PSEL[p.id];n++;i++;
+   }
+  }
   closeDlg();JC=null;PM.nt=false;render();
  }catch(e){
   btn.disabled=false;btn.textContent='Ulangi';JC=null;render();
