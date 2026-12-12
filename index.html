@@ -408,6 +408,7 @@ const selTxt=v=>v===0?'Pas':(v>0?'+':'-')+rp(Math.abs(v));
 const selClr=v=>v===0?'ok':v>0?'warn':'bad';
 
 const IC={
+x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
  gift:'<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
@@ -5563,8 +5564,8 @@ function bxReadFeesSafe(){const f={mdr:{},chan:{}};BXD.mdr.forEach(k=>f.mdr[k]={
 
 /* ---------- Akun Kasir (sinkron dengan Staf di POS) ---------- */
 const STR={owner:'Admin',manager:'Manager',supervisor:'SPV',kasir:'Kasir',pelayan:'Pelayan'};
-const PRM={void:'Void / hapus order & catatan kas tanpa PIN atasan',refund:'Setujui refund',rep:'Buka laporan',set:'Buka pengaturan',staff:'Ubah karyawan & peran',del:'Hapus data (pelanggan)',price:'Ubah harga di kasir',paychg:'Setujui ubah metode bayar nota'};
-const PRM_DEF={owner:{void:1,refund:1,rep:1,set:1,staff:1,del:1,price:1,paychg:1},manager:{void:1,refund:1,rep:1,set:1,staff:0,del:0,price:1,paychg:1},supervisor:{void:1,refund:1,rep:1,set:0,staff:0,del:1,price:1,paychg:1},kasir:{void:0,refund:0,rep:0,set:0,staff:0,del:0,price:0,paychg:0},pelayan:{void:0,refund:0,rep:0,set:0,staff:0,del:0,price:0,paychg:0}};
+const PRM={void:'Void / hapus order & catatan kas tanpa PIN atasan',refund:'Setujui refund',rep:'Buka laporan',set:'Buka pengaturan',staff:'Ubah karyawan & peran',del:'Hapus data (pelanggan)',price:'Ubah harga di kasir',paychg:'Setujui ubah metode bayar nota',sales:'Lihat hasil penjualan (ringkasan tutup kasir, total riwayat, kas seharusnya)'};
+const PRM_DEF={owner:{sales:1,void:1,refund:1,rep:1,set:1,staff:1,del:1,price:1,paychg:1},manager:{sales:1,void:1,refund:1,rep:1,set:1,staff:0,del:0,price:1,paychg:1},supervisor:{sales:1,void:1,refund:1,rep:1,set:0,staff:0,del:1,price:1,paychg:1},kasir:{sales:1,void:0,refund:0,rep:0,set:0,staff:0,del:0,price:0,paychg:0},pelayan:{sales:1,void:0,refund:0,rep:0,set:0,staff:0,del:0,price:0,paychg:0}};
 const prmOn=(r,p)=>{if(r==='owner')return true;const x=D.staff&&D.staff.perm&&D.staff.perm[r];return x&&x[p]!==undefined?!!x[p]:!!(PRM_DEF[r]||{})[p]};
 const stList=()=>((D.staff&&Array.isArray(D.staff.list))?D.staff.list:[]);
 function vStaf(){
