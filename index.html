@@ -497,10 +497,10 @@ async function loadFitur(u,fast){
  FT.on=new Set((j&&j.fitur)||[]);FT.kunci=new Set((j&&j.kunci)||[]);FT.wa=(j&&j.wa)||'';FT.msg=(j&&j.pesan)||'';FT.nama=(j&&j.nama)||'';FT.exp=!!(j&&j.exp);FT.sampai=(j&&j.sampai)||'';
  try{bnLoad().then(()=>{if(D&&typeof tab!=='undefined'&&BN.list.length&&!document.getElementById('bn')&&!document.getElementById('dlg').classList.contains('on'))render()})}catch(e){}
 }
-const FG={lapabsen:'karyawan',karyawan:'karyawan',komisi:'komisi',gaji:'gaji',analisa:'analisa',pemasok:'pembelian',fakturbeli:'pembelian',hutang:'pembelian',coa:'akuntansi',fakturjual:'fakturjual',piutang:'fakturjual',jurnal:'akuntansi',buku:'akuntansi',lapkeu:'akuntansi',beban:'akuntansi'};
+const FG={lapabsen:'karyawan',karyawan:'karyawan',komisi:'komisi',gaji:'gaji',analisa:'analisa',pemasok:'pembelian',fakturbeli:'pembelian',hutang:'pembelian',coa:'akuntansi',fakturjual:'fakturjual',piutang:'fakturjual',jurnal:'akuntansi',buku:'akuntansi',lapkeu:'akuntansi',beban:'akuntansi',tutupbuku:'akuntansi'};
 const lockF=k=>FG[k]||(FT.kunci.has(k)?k:'');
 const isLocked=k=>{const f=lockF(k);return !!f&&!hasF(f)};
-const FTN={karyawan:'Data Karyawan',komisi:'Komisi',gaji:'Penggajian',analisa:'Analisa Bisnis',bep:'Analisa BEP',pemasok:'Pemasok',fakturbeli:'Faktur Pembelian',hutang:'Laporan Hutang',coa:'Daftar Akun (COA)',fakturjual:'Faktur Penjualan',piutang:'Laporan Piutang',jurnal:'Jurnal Umum',buku:'Buku Besar',lapkeu:'Laporan Keuangan',beban:'Beban & Biaya'};
+const FTN={karyawan:'Data Karyawan',komisi:'Komisi',gaji:'Penggajian',analisa:'Analisa Bisnis',bep:'Analisa BEP',pemasok:'Pemasok',fakturbeli:'Faktur Pembelian',hutang:'Laporan Hutang',coa:'Daftar Akun (COA)',fakturjual:'Faktur Penjualan',piutang:'Laporan Piutang',jurnal:'Jurnal Umum',buku:'Buku Besar',lapkeu:'Laporan Keuangan',beban:'Beban & Biaya',tutupbuku:'Tutup Buku'};
 IC.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
 IC.chev='<polyline points="6 9 12 15 18 9"/>';
 IC.lock='<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
@@ -523,7 +523,7 @@ const NAV_ALL=[
  ['Laporan Penjualan','trend',[['rsum','Ringkasan Penjualan','file','L'],['lappen','Laporan Penjualan','trend','L'],['detail','Detail Penjualan','file','L'],['lapdiskon','Laporan Diskon','tag','L'],['laprefund','Laporan Refund','hist','L'],['lapvoid','Laporan Void','hist','L'],['lapubah','Ubah Metode Bayar','wallet','L'],['produk','Penjualan per Produk','box','L'],['kasir','Penjualan per Kasir','user','L'],['pkasir','Produk per Kasir','layers','L'],['plglap','Penjualan per Pelanggan','users','L'],['lapjualgd','Penjualan per Gudang','box','L'],['lapbanding','Perbandingan Periode','trend','L'],['lappajak','Laporan Pajak','file','L'],['shift','Laporan Shift','clock','L']]],
  ['Laporan Stok','layers',[['lapstok','Nilai Persediaan','box','L'],['lapgudang','Laporan Gudang','box','L'],['lapkartu','Kartu Stok (Awal-Akhir)','file','L'],['lapputar','Perputaran Stok','refresh','L'],['lapdead','Barang Tidak Laku','clock','L'],['mstok','Riwayat Stok','hist','L']]],
  ['Kas & Keuangan','wallet',[['cash','Kas Masuk & Keluar','wallet','T'],['arus','Arus Kas & Rekening','trend','L'],['rekening','Rekening & Akun Kas','wallet','D'],['piutang','Laporan Piutang','wallet','L'],['hutang','Laporan Hutang','wallet','L'],['bayar','Pembayaran (Gaji & Beban)','wallet','T']]],
- ['Akuntansi','hist',[['coa','Daftar Akun (COA)','layers','D'],['jurnal','Jurnal Umum','file','T'],['buku','Buku Besar','hist','L'],['lapkeu','Laporan Keuangan','trend','L'],['beban','Beban & Biaya','file','T'],['aset','Aset & Biaya di Muka','box','D']]],
+ ['Akuntansi','hist',[['coa','Daftar Akun (COA)','layers','D'],['jurnal','Jurnal Umum','file','T'],['buku','Buku Besar','hist','L'],['lapkeu','Laporan Keuangan','trend','L'],['beban','Beban & Biaya','file','T'],['aset','Aset & Biaya di Muka','box','D'],['tutupbuku','Tutup Buku','lock','T']]],
  ['Karyawan','user',[['karyawan','Data Karyawan','staff','D'],['komisi','Komisi','tag','L'],['lapabsen','Laporan Absensi','clock','L'],['gaji','Penggajian','gaji','T']]],
  ['Pelanggan','users',[['pelanggan','Pelanggan','users','D']]],
  ['Promosi','gift',[['mpromo','Diskon & Promo','tag','P']]],
@@ -575,7 +575,7 @@ function mmFit(){const p=$('#mmp');if(!p)return;const n=p.querySelectorAll('.mt'
 function mmFind(){const b=$('#mmb');if(b)b.innerHTML=mmBody();mmFit();mmPlace();const h=document.querySelector('#mmp .mh b');if(h)h.textContent=MQ.trim()?'Hasil pencarian':NAV[MM][0]}
 function mmClose(){MM=-1;MQ='';mmDraw()}
 function mmGo(k){if(isLocked(k)){mmClose();upsell(k);return}MM=-1;MQ='';go(k)}
-const TITLE={lapvoid:['Laporan Void','Order dan item tersimpan yang dibatalkan di kasir: siapa, kapan, alasan, dan siapa yang menyetujui'],lapubah:['Ubah Metode Bayar','Nota yang metode pembayarannya diganti setelah dibayar: siapa, kapan, dan alasannya'],lapabsen:['Laporan Absensi','Kehadiran karyawan, jam masuk dan pulang, beserta foto selfie'],lapbanding:['Perbandingan Periode','Bandingkan dua periode: penjualan, laba, kategori, dan produk'],lapjualgd:['Penjualan per Gudang','Penjualan dan laba dari tiap gudang'],lapputar:['Perputaran Stok','Seberapa cepat stok terjual dan berapa hari stok bertahan'],lapdead:['Barang Tidak Laku','Stok yang mengendap dan tidak terjual'],opname:['Stok Opname','Hitung stok fisik dan koreksi selisih dengan sistem'],laprefund:['Laporan Refund','Pengembalian barang dan uang, alasan, serta yang menyetujui'],lapdiskon:['Laporan Diskon','Diskon, promo, voucher, dan komplimen yang diberikan'],home:['Beranda','Pilih menu yang ingin dibuka'],lapgudang:['Laporan Gudang','Stok dan nilai persediaan di setiap gudang'],lapmutasi:['Mutasi Stok','Perpindahan stok antar gudang'],lapkartu:['Laporan Stok','Stok awal, masuk, keluar, dan stok akhir per barang'],ring:['Ringkasan','Gambaran umum penjualan dan keuangan'],lappen:['Laporan Penjualan','Metode pembayaran, kategori, varian, dan topping'],analisa:['Analisa Bisnis','Tren, margin, dan sorotan performa'],rsum:['Ringkasan Penjualan','Pendapatan, promo, pengembalian, dan laba kotor'],detail:['Detail Penjualan','Rincian setiap nota dan item yang terjual'],produk:['Penjualan per Produk','Performa tiap produk'],kasir:['Penjualan per Kasir','Kinerja masing-masing kasir'],pkasir:['Produk per Kasir','Produk apa saja yang dijual tiap kasir'],shift:['Laporan Shift','Buka-tutup kasir, rekonsiliasi kas, dan presensi'],cash:['Kas Masuk & Keluar','Pengeluaran operasional dan uang masuk lain'],arus:['Arus Kas & Rekening','Mutasi uang masuk dan keluar per rekening, seperti rekening koran'],
+const TITLE={tutupbuku:['Tutup Buku','Kunci periode dan pindahkan laba ke laba ditahan'],lapvoid:['Laporan Void','Order dan item tersimpan yang dibatalkan di kasir: siapa, kapan, alasan, dan siapa yang menyetujui'],lapubah:['Ubah Metode Bayar','Nota yang metode pembayarannya diganti setelah dibayar: siapa, kapan, dan alasannya'],lapabsen:['Laporan Absensi','Kehadiran karyawan, jam masuk dan pulang, beserta foto selfie'],lapbanding:['Perbandingan Periode','Bandingkan dua periode: penjualan, laba, kategori, dan produk'],lapjualgd:['Penjualan per Gudang','Penjualan dan laba dari tiap gudang'],lapputar:['Perputaran Stok','Seberapa cepat stok terjual dan berapa hari stok bertahan'],lapdead:['Barang Tidak Laku','Stok yang mengendap dan tidak terjual'],opname:['Stok Opname','Hitung stok fisik dan koreksi selisih dengan sistem'],laprefund:['Laporan Refund','Pengembalian barang dan uang, alasan, serta yang menyetujui'],lapdiskon:['Laporan Diskon','Diskon, promo, voucher, dan komplimen yang diberikan'],home:['Beranda','Pilih menu yang ingin dibuka'],lapgudang:['Laporan Gudang','Stok dan nilai persediaan di setiap gudang'],lapmutasi:['Mutasi Stok','Perpindahan stok antar gudang'],lapkartu:['Laporan Stok','Stok awal, masuk, keluar, dan stok akhir per barang'],ring:['Ringkasan','Gambaran umum penjualan dan keuangan'],lappen:['Laporan Penjualan','Metode pembayaran, kategori, varian, dan topping'],analisa:['Analisa Bisnis','Tren, margin, dan sorotan performa'],rsum:['Ringkasan Penjualan','Pendapatan, promo, pengembalian, dan laba kotor'],detail:['Detail Penjualan','Rincian setiap nota dan item yang terjual'],produk:['Penjualan per Produk','Performa tiap produk'],kasir:['Penjualan per Kasir','Kinerja masing-masing kasir'],pkasir:['Produk per Kasir','Produk apa saja yang dijual tiap kasir'],shift:['Laporan Shift','Buka-tutup kasir, rekonsiliasi kas, dan presensi'],cash:['Kas Masuk & Keluar','Pengeluaran operasional dan uang masuk lain'],arus:['Arus Kas & Rekening','Mutasi uang masuk dan keluar per rekening, seperti rekening koran'],
  pemasok:['Pemasok','Daftar pemasok dan laporan pembelian per pemasok'],fakturbeli:['Faktur Pembelian','Pembelian dari pemasok, hutang, dan pelunasan'],hutang:['Laporan Hutang','Umur hutang, kartu hutang per pemasok, dan riwayat pembayaran'],coa:['Daftar Akun (COA)','Bagan akun dan saldo tiap akun'],plglap:['Penjualan per Pelanggan','Total pembelian, laba, dan produk tiap pelanggan'],fakturjual:['Faktur Penjualan','Penjualan tempo ke pelanggan, piutang, dan penerimaan'],piutang:['Laporan Piutang','Umur piutang, kartu piutang, dan penerimaan'],jurnal:['Jurnal Umum','Jurnal otomatis dari penjualan, pembelian, kas, dan gaji'],buku:['Buku Besar','Mutasi dan saldo berjalan per akun'],lapkeu:['Laporan Keuangan','Neraca saldo, laba rugi, dan neraca'],
  karyawan:['Data Karyawan','Karyawan yang melayani di kasir, gaji pokok, dan keikutsertaan komisi'],komisi:['Komisi','Komisi penjualan, bertingkat dan dibagi bersama oleh yang melayani'],gaji:['Penggajian','Gaji bulanan, tunjangan, komisi, bonus, potongan, dan slip'],
  pelanggan:['Pelanggan','Data pelanggan, harga spesial, dan penjualan per pelanggan'],mbayar:['Biaya & Metode Bayar','Tambah metode bayar, potongan MDR, dan potongan platform online'],mstaf:['Akun Kasir','Akun login kasir: nama, peran, dan PIN. Sama dengan menu Staf di kasir'],jasa:['Order Jasa','Order layanan dari kasir beserta status pengerjaan dan pembayarannya'],mkat:['Kategori','Urutan, nama, dan daftar kategori produk'],mpaket:['Paket','Jual beberapa item sekaligus dengan satu harga; stok dan HPP mengikuti isinya'],monline:['Harga Online','Harga atau markup tiap produk untuk ShopeeFood, GrabFood, dan GoFood'],kasirweb:['Kasir Web (Remote)','Buka aplikasi kasir di browser untuk transaksi dari jauh, tanpa cetak struk'],beban:['Beban & Biaya','Catat beban dulu (belum dibayar), lalu lunasi lewat menu Pembayaran'],bayar:['Pembayaran (Gaji & Beban)','Bayar gaji dan beban yang sudah dicatat, dari rekening kas atau bank'],aset:['Aset & Biaya di Muka','Aset tetap dengan penyusutan otomatis, serta sewa dan biaya yang dibayar di muka'],lappajak:['Laporan Pajak','Pajak dan service charge yang dipungut, sudah disetor, dan belum disetor'],lapstok:['Laporan Persediaan','Nilai stok barang jadi, bahan baku, dan setengah jadi, dicocokkan dengan pembukuan'],mproduk:['Produk & Stok','Tambah, ubah, dan isi stok produk'],mstok:['Riwayat Stok','Catatan stok masuk dan penyesuaian'],mexp:['Expired','Batch yang sudah dan akan kedaluwarsa'],mpromo:['Diskon & Promo','Promo otomatis, voucher, dan poin pelanggan yang ikut ke kasir'],moutlet:['Outlet & Struk','Info outlet dan tampilan struk'],pesanan:['Pesanan & DP','Pesanan dengan uang muka dari kasir, sisa tagihan, dan pelunasan'],rekening:['Rekening & Akun Kas','Daftar rekening, saldo awal, dan penjualan masuk ke rekening mana'],mkeamanan:['Keamanan','Keluar otomatis saat back office tidak dipakai'],mdenah:['Denah Meja','Atur posisi meja seperti ruangan sungguhan, tampil di kasir dan HP pelayan']};
@@ -588,7 +588,7 @@ if(OWNER){
  const _r=render;render=function(){_r.apply(this,arguments);clean()};
  const _d=dlg;dlg=function(){_d.apply(this,arguments);clean()};
 }
-const MG=['cabkirim','cabmin','cabsepi','cabtarget','cabbanding','cabtf','cabdaf','cabstok','home','lapbanding','lapputar','lapdead','opname','lapgudang','lapstok','mkat','monline','mpaket','mproduk','mstok','mexp','mpromo','moutlet','mbayar','mstaf','karyawan','komisi','gaji','rekening','mkeamanan','mdenah','pelanggan','pemasok'];
+const MG=['tutupbuku','cabkirim','cabmin','cabsepi','cabtarget','cabbanding','cabtf','cabdaf','cabstok','home','lapbanding','lapputar','lapdead','opname','lapgudang','lapstok','mkat','monline','mpaket','mproduk','mstok','mexp','mpromo','moutlet','mbayar','mstaf','karyawan','komisi','gaji','rekening','mkeamanan','mdenah','pelanggan','pemasok'];
 
 /* Isi dengan URL Web App (Apps Script) agar login hanya perlu PIN. Kosongkan = URL diminta sekali di layar login. */
 const API_URL='';
@@ -1428,7 +1428,7 @@ function render(){
  CUR=calc();
  if(CB.view==='self')DHOME=D;
  cbNav();
- const V={cabrank:vCabRank,cabmin:vCabMin,cabsepi:vCabSepi,cabtarget:vCabTarget,cabbanding:vCabBand,cabkas:vCabKas,cabpiu:vCabPiu,cabhut:vCabHut,cabtf:vCabTf,cabkirim:vCabKirim,cabdaf:vCabDaf,cabjual:vCabJual,cablr:vCabLR,cabnr:vCabNR,cabstok:vCabStok,lapvoid:vLapVoid,lapabsen:vLapAbsen,lapbanding:vLapBanding,lapjualgd:vLapJualGd,lapputar:vLapPutar,lapdead:vLapDead,opname:vOpname,laprefund:vLapRefund,lapubah:vLapUbah,lapdiskon:vLapDiskon,home:vHome,lapgudang:vLapGudang,lapmutasi:vLapMutasi,lapkartu:vLapKartu,ring:vRing,lappen:vLapPen,rsum:vRsum,analisa:vAnalisa,detail:vDetail,produk:vProduk,kasir:vKasir,pkasir:vPKasir,shift:vShift,cash:vCash,arus:vArus,pelanggan:vPelanggan,pemasok:vPemasok,fakturbeli:vFakturBeli,hutang:vHutang,coa:vCoa,plglap:vPlgLap,fakturjual:vFakturJual,piutang:vPiutang,jurnal:vJurnal,buku:vBuku,lapkeu:vLapKeu,karyawan:vKaryawan,komisi:vKomisi,gaji:vGaji,mproduk:()=>pmView('jual'),mbahan:()=>pmView('bahan'),mresep:()=>pmView('resep'),mgudang:vGudang,lapstok:vLapStok,lappajak:vLapPajak,aset:vAset,beban:vBeban,bayar:vBayar,kasirweb:vKasirWeb,mkat:katHtml,monline:onlHtml,mpaket:pktHtml,mstok:vMStok,mexp:vMExp,mpromo:vMPromo,moutlet:vMOutlet,rekening:vRekening,mkeamanan:vMKeamanan,mdenah:vMDenah,pesanan:vPesanan,jasa:vJasa,mstaf:vStaf,mbayar:vMBayar,penawaran:()=>dcPage('s','qt'),sjalan:()=>dcPage('s','sj'),pbeli:()=>dcPage('b','po'),tbarang:()=>dcPage('b','gr'),mhak:akCard,mperkasir:vPerKasir,mbostaf:vBoStaf};
+ const V={cabrank:vCabRank,cabmin:vCabMin,cabsepi:vCabSepi,cabtarget:vCabTarget,cabbanding:vCabBand,cabkas:vCabKas,cabpiu:vCabPiu,cabhut:vCabHut,cabtf:vCabTf,cabkirim:vCabKirim,cabdaf:vCabDaf,cabjual:vCabJual,cablr:vCabLR,cabnr:vCabNR,cabstok:vCabStok,lapvoid:vLapVoid,lapabsen:vLapAbsen,lapbanding:vLapBanding,lapjualgd:vLapJualGd,lapputar:vLapPutar,lapdead:vLapDead,opname:vOpname,laprefund:vLapRefund,lapubah:vLapUbah,lapdiskon:vLapDiskon,home:vHome,lapgudang:vLapGudang,lapmutasi:vLapMutasi,lapkartu:vLapKartu,ring:vRing,lappen:vLapPen,rsum:vRsum,analisa:vAnalisa,detail:vDetail,produk:vProduk,kasir:vKasir,pkasir:vPKasir,shift:vShift,cash:vCash,arus:vArus,pelanggan:vPelanggan,pemasok:vPemasok,fakturbeli:vFakturBeli,hutang:vHutang,coa:vCoa,plglap:vPlgLap,fakturjual:vFakturJual,piutang:vPiutang,jurnal:vJurnal,buku:vBuku,lapkeu:vLapKeu,karyawan:vKaryawan,komisi:vKomisi,gaji:vGaji,mproduk:()=>pmView('jual'),mbahan:()=>pmView('bahan'),mresep:()=>pmView('resep'),mgudang:vGudang,lapstok:vLapStok,lappajak:vLapPajak,aset:vAset,beban:vBeban,tutupbuku:vTutupBuku,bayar:vBayar,kasirweb:vKasirWeb,mkat:katHtml,monline:onlHtml,mpaket:pktHtml,mstok:vMStok,mexp:vMExp,mpromo:vMPromo,moutlet:vMOutlet,rekening:vRekening,mkeamanan:vMKeamanan,mdenah:vMDenah,pesanan:vPesanan,jasa:vJasa,mstaf:vStaf,mbayar:vMBayar,penawaran:()=>dcPage('s','qt'),sjalan:()=>dcPage('s','sj'),pbeli:()=>dcPage('b','po'),tbarang:()=>dcPage('b','gr'),mhak:akCard,mperkasir:vPerKasir,mbostaf:vBoStaf};
  if(OWNER&&!OWN_OK.includes(tab))tab='ring';
  if(D&&isLocked(tab))tab='ring';
  if(D&&!canTab(tab))tab=akFirst();
@@ -2400,6 +2400,7 @@ function vPelanggan(){
  return window.PL?'<div id="plv"></div>':'<div class="card"><div class="empty">File <b>pelanggan.js</b> tidak ditemukan. Taruh di folder yang sama dengan file ini.</div></div>';
 }
 async function pushPost(kind,payload){
+ lockGuard(kind,payload);
  const u=baseUrl();
  const r=await fetch(u,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'bopush',hp:cfg.hp||'',pin:cfg.pin||'',kind,payload})});
  const j=await r.json();if(!j.ok)throw new Error(j.err||'Ditolak server');
@@ -2421,6 +2422,7 @@ if(window.PL)PL.init({
 /* =================== PENGATURAN (tulis ke server) =================== */
 const v=id=>($('#'+id)||{}).value||'',ck=id=>!!($('#'+id)||{}).checked;
 async function push(kind,payload){
+ lockGuard(kind,payload);
  const u=baseUrl(),q='action=bopush&hp='+encodeURIComponent(cfg.hp||'')+'&pin='+encodeURIComponent(cfg.pin||'')+'&kind='+encodeURIComponent(kind)+'&payload='+encodeURIComponent(JSON.stringify(payload));
  const r=await fetch(u+(u.includes('?')?'&':'?')+q,{redirect:'follow'});
  const j=await r.json();if(!j.ok)throw new Error(j.err||'Ditolak server');
@@ -3157,6 +3159,7 @@ function bkPrev(){
 let LT=0;
 function scheduleLoad(){clearTimeout(LT);LT=setTimeout(()=>{busy=false;load().then(()=>render()).catch(()=>{})},500)}
 async function pushQuiet(kind,payload){
+ lockGuard(kind,payload);
  const u=baseUrl(),q='action=bopush&hp='+encodeURIComponent(cfg.hp||'')+'&pin='+encodeURIComponent(cfg.pin||'')+'&kind='+encodeURIComponent(kind)+'&payload='+encodeURIComponent(JSON.stringify(payload));
  const r=await fetch(u+(u.includes('?')?'&':'?')+q,{redirect:'follow'});
  const j=await r.json();if(!j.ok)throw new Error(j.err||'Ditolak server');
@@ -4314,6 +4317,121 @@ function basisNote(){const k=AKUN().basis==='kas';return`<div class="hint" style
 function akNote(){return basisNote()+(AKUN().start?'':`<div class="note">Saldo awal pembukuan belum diatur. Sementara dipakai tanggal <b>${dk(jStart())}</b> dan saldo awal rekening dari menu Rekening. Klik <b>Atur Saldo Awal</b> di Daftar Akun.</div>`)}
 function jCheck(){const J=jBuild();let bad=0;J.ents.forEach(e=>{if(Math.abs(sum(e.lines,l=>l[1])-sum(e.lines,l=>l[2]))>1)bad++});return bad}
 
+/* ---------- Tutup Buku: kunci periode + laba ke laba ditahan + saldo awal periode berikutnya ---------- */
+const tbAdm=()=>!OWNER&&(!String(MEPERAN||'').trim()||String(MEPERAN).trim().toLowerCase()==='admin');
+const tbList=()=>(((D&&D.akun)||{}).closings||[]).slice().sort((a,b)=>(+a.ts)-(+b.ts));
+const lockTs=()=>{const l=tbList();return l.length?+l[l.length-1].ts:0};
+const tbEnd=s=>new Date(s+'T23:59:59.999').getTime();
+function lockGuard(kind,p){
+ const L=lockTs();if(!L||!p)return;
+ const bad=t=>{t=+t||0;return t>0&&t<=L};
+ const stop=t=>{throw new Error('Buku sudah ditutup sampai '+dk(L)+'. Data bertanggal '+dk(t||L)+' tidak bisa diubah. Admin dapat membuka kembali di menu Akuntansi > Tutup Buku.')};
+ const find=(a,id)=>(a||[]).find(x=>String(x.id)===String(id));
+ const strip=o=>{const x=Object.assign({},o);['upd','payments','returns','pays'].forEach(k=>delete x[k]);return JSON.stringify(x)};
+ const rel=o=>JSON.stringify([o&&bad(o.ts)?strip(o):'',((o&&o.payments)||[]).filter(x=>bad(x.ts)),((o&&o.returns)||[]).filter(x=>bad(x.ts)),((o&&o.pays)||[]).filter(x=>bad(x.ts))]);
+ const tsOf=(o,n)=>bad(o&&o.ts)?o.ts:(n&&n.ts)||L;
+ const A=(D&&D.akun)||{};
+ if(kind==='purchase'||kind==='sinvoice'||kind==='cf'){
+  const o=find(kind==='purchase'?PUR():kind==='sinvoice'?SIN():CFS(),p.id);
+  if(rel(o)!==rel(p))stop(tsOf(o,p));
+ }else if(kind==='purchase_del'||kind==='sinvoice_del'||kind==='cf_del'){
+  const o=find(kind==='purchase_del'?PUR():kind==='sinvoice_del'?SIN():CFS(),p.id);
+  if(o&&rel(o)!==rel(null))stop(tsOf(o));
+ }else if(kind==='bank'){
+  const o=find(BANKS(),p.id);
+  if(o?((+o.open||0)!==(+p.open||0)||String(o.openDate||'')!==String(p.openDate||'')):(+p.open||0)!==0)
+   throw new Error('Saldo awal rekening tidak bisa diubah setelah buku ditutup ('+dk(L)+'). Admin dapat membuka kembali di menu Tutup Buku.');
+ }else if(kind==='payroll'){
+  const o=find(D.payroll,p.id),pe=x=>{const ym=String((x&&x.period)||'').split('-');return ym.length===2?new Date(+ym[0],+ym[1],1).getTime()-1:0};
+  const posted=x=>!!x&&(x.status==='paid'||x.status==='posted');
+  const core=x=>{const y=Object.assign({},x);['upd','status','paidTs','postTs','payAcc'].forEach(k=>delete y[k]);return JSON.stringify(y)};
+  if(posted(p)&&bad(pe(p))&&(!posted(o)||core(o)!==core(p)))stop(pe(p));
+  if(posted(o)&&bad(pe(o))&&(core(o)!==core(p)||!posted(p)))stop(pe(o));
+  if(o&&bad(o.paidTs)&&(+p.paidTs||0)!==(+o.paidTs||0))stop(o.paidTs);
+ }else if(kind==='akun'){
+  ['start','inv','piut','hut','basis'].forEach(k=>{if(String(A[k]||'')!==String(p[k]||''))throw new Error('Pengaturan pembukuan ('+k+') tidak bisa diubah setelah buku ditutup ('+dk(L)+'). Admin dapat membuka kembali di menu Tutup Buku.')});
+  const ids=new Set([...(A.bills||[]),...(p.bills||[])].map(x=>String(x.id)));
+  ids.forEach(id=>{const o=find(A.bills,id),n=find(p.bills,id);if(rel(o)!==rel(n))stop(tsOf(o,n))});
+  const aId=new Set([...(A.assets||[]),...(p.assets||[])].map(x=>String(x.id)));
+  const ab=a=>!!a&&!!a.date&&new Date(a.date+'T12:00').getTime()<=L;
+  aId.forEach(id=>{const o=find(A.assets,id),n=find(p.assets,id);if((ab(o)||ab(n))&&JSON.stringify(o||null)!==JSON.stringify(n||null))stop(L)});
+ }
+}
+function tbCalc(upto,from){
+ const J=jBuild(),C=tbEnd(upto),l=aSorted(),sP=jSums(from,C+1),sA=jSums(0,C+1);
+ const R=l.filter(m=>m.type==='R'),X=l.filter(m=>m.type==='X');
+ const inc=sum(R,m=>jSaldo(sP,m.id)),exp=sum(X,m=>jSaldo(sP,m.id)),re=sum(R,m=>jSaldo(sA,m.id))-sum(X,m=>jSaldo(sA,m.id));
+ const bal=[];['A','L','E'].forEach(t=>l.filter(m=>m.type===t).forEach(m=>{const v=jSaldo(sA,m.id);if(v)bal.push([m.code,m.name,t,v])}));
+ const ta=sum(bal.filter(x=>x[2]==='A'),x=>x[3]),tl=sum(bal.filter(x=>x[2]==='L'),x=>x[3]),te=sum(bal.filter(x=>x[2]==='E'),x=>x[3])+re;
+ return{upto,ts:C,from,inc,exp,net:inc-exp,re,ta,tl,te,bal,ent:J.ents.filter(e=>e.ts>=from&&e.ts<=C).length,gap:Math.round(ta-tl-te)};
+}
+function tbWarn(c){
+ const w=[],bad=jCheck();
+ if(bad)w.push(bad+' jurnal tidak seimbang (debit tidak sama dengan kredit). Periksa dulu di Jurnal Umum.');
+ if(Math.abs(c.gap)>1)w.push('Neraca belum seimbang, selisih '+rp(c.gap)+'.');
+ const dr=(D.payroll||[]).filter(p=>p.status!=='paid'&&p.status!=='posted').filter(p=>{const ym=String(p.period||'').split('-');return ym.length===2&&new Date(+ym[0],+ym[1],1).getTime()-1<=c.ts&&(+p.total>0)});
+ if(dr.length)w.push(dr.length+' slip gaji periode ini masih berstatus draft. Setelah buku ditutup, slip itu tidak bisa dicatat lagi.');
+ return w;
+}
+function vTutupBuku(){
+ const L=tbList(),last=lockTs(),adm=tbAdm(),rows=L.slice().reverse().map((r,i)=>{
+  let ok=true,df=0;try{const n=tbCalc(r.upto,r.from||0);df=Math.round(n.net-r.net);ok=Math.abs(df)<=1&&Math.abs(Math.round(n.ta-r.ta))<=1}catch(e){}
+  return`<tr><td><b>${dk(+r.ts)}</b></td><td>${r.from?dk(+r.from):'Awal pembukuan'} s/d ${dk(+r.ts)}</td><td class="r">${rp(r.net)}</td><td class="r">${rp(r.re)}</td><td>${esc(r.by||'')}<br><span class="mut" style="font-size:12px">${dk(+r.at)} ${fmtH(+r.at)}</span></td><td>${ok?`<span style="color:var(--ok)">Sesuai</span>`:`<span style="color:var(--bad)">Berubah ${rp(df)}</span>`}</td><td class="r" style="white-space:nowrap"><button class="btn" onclick="tbView('${esc(r.id)}')">Lihat</button>${i===0&&adm?` <button class="btn" onclick="tbReopen('${esc(r.id)}',this)">Buka kembali</button>`:''}</td></tr>`}).join('');
+ const lg=(((D.akun||{}).tblog)||[]).slice(-8).reverse();
+ return`<div class="kg"><div class="kc"><small>Status pembukuan</small><b>${last?'Terkunci sampai '+dk(last):'Belum pernah ditutup'}</b></div><div class="kc"><small>Jumlah tutup buku</small><b>${L.length}</b></div></div>
+ <div class="card"><div class="tool"><span class="mut">${last?'Data bertanggal sampai '+dk(last)+' tidak bisa diubah atau dihapus dari Backoffice.':'Tutup buku mengunci data sampai tanggal yang dipilih.'}</span><span style="margin-left:auto">${adm?`<button class="btn pri" onclick="tbNew()">+ Tutup Buku</button>`:''}</span></div>
+ ${adm?'':`<div class="note">Hanya akun admin yang bisa menutup atau membuka kembali buku.</div>`}
+ <div class="tw">${rows?`<table><tr><th>Ditutup sampai</th><th>Periode</th><th class="r">Laba bersih</th><th class="r">Laba ditahan</th><th>Oleh</th><th>Data sekarang</th><th></th></tr>${rows}</table>`:`<div class="empty">Belum ada tutup buku. Tekan <b>+ Tutup Buku</b> untuk memulai.</div>`}</div>
+ <div class="hint" style="margin-top:8px">Saat tutup buku: laba atau rugi periode dipindah ke <b>Laba ditahan</b> di Neraca, dan saldo akhir akun menjadi saldo awal periode berikutnya. Kolom <b>Data sekarang</b> membandingkan angka saat ditutup dengan angka hari ini. Kalau tertulis Berubah, ada data bertanggal periode itu yang masuk lagi (misalnya dari kasir) setelah ditutup.</div>
+ ${lg.length?`<div class="hint" style="margin-top:10px"><b>Riwayat</b>: ${lg.map(x=>esc((x.act==='buka'?'Dibuka kembali ':'Ditutup ')+'s/d '+x.upto+' oleh '+(x.by||'-')+' ('+dk(+x.at)+')')).join(' · ')}</div>`:''}</div>`;
+}
+function tbNew(){
+ if(!tbAdm())return;
+ const last=lockTs(),t0=new Date();t0.setHours(0,0,0,0);const y=new Date(t0.getTime()-1),mx=dk(y.getTime()),mn=last?dk(last+86400000):dk(jStart());
+ const m=new Date(t0.getFullYear(),t0.getMonth(),0),def=dk(m.getTime())>=mn?dk(m.getTime()):'';
+ dlg(`<h3>Tutup Buku</h3><div class="mut" style="margin-bottom:8px">Pilih tanggal terakhir yang ikut ditutup. ${last?'Sebelumnya ditutup sampai <b>'+dk(last)+'</b>.':''} Paling akhir kemarin (${mx}).</div>
+ ${fld('tb_d','Tutup buku sampai tanggal',def,'date','','min="'+mn+'" max="'+mx+'"')}
+ <div class="acts2"><button class="btn pri" onclick="tbPreview()">Lihat Ringkasan</button><button class="btn" onclick="closeDlg()">Batal</button></div>`);
+}
+function tbPreview(){
+ if(!tbAdm())return;
+ const upto=v('tb_d'),last=lockTs();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(upto)){alert('Pilih tanggalnya dulu.');return}
+ const t0=new Date();t0.setHours(0,0,0,0);
+ if(tbEnd(upto)>=t0.getTime()){alert('Tanggal paling akhir adalah kemarin.');return}
+ if(last&&tbEnd(upto)<=last){alert('Tanggal harus setelah tutup buku terakhir ('+dk(last)+').');return}
+ if(tbEnd(upto)<jStart()){alert('Tanggal sebelum awal pembukuan ('+dk(jStart())+').');return}
+ const c=tbCalc(upto,last?last+1:0),w=tbWarn(c);
+ dlg(`<h3>Ringkasan Tutup Buku</h3><div class="mut" style="margin-bottom:8px">Periode ${last?dk(last+1):'awal pembukuan'} s/d <b>${upto}</b> · ${c.ent} jurnal</div>
+ <div class="kg"><div class="kc"><small>Pendapatan</small><b>${rp(c.inc)}</b></div><div class="kc"><small>Beban</small><b>${rp(c.exp)}</b></div><div class="kc"><small>${c.net<0?'Rugi':'Laba'} bersih</small><b style="color:var(--${c.net<0?'bad':'ok'})">${rp(c.net)}</b></div></div>
+ <div class="tw"><table><tr><td>${c.net<0?'Rugi':'Laba'} periode dipindah ke Laba ditahan</td><td class="r">${rp(c.net)}</td></tr><tr><td>Laba ditahan setelah tutup buku</td><td class="r"><b>${rp(c.re)}</b></td></tr><tr><td>Total aset (saldo awal periode berikutnya)</td><td class="r">${rp(c.ta)}</td></tr><tr><td>Total kewajiban</td><td class="r">${rp(c.tl)}</td></tr><tr><td>Total ekuitas (termasuk laba ditahan)</td><td class="r">${rp(c.te)}</td></tr></table></div>
+ ${w.map(x=>`<div class="note" style="margin-top:10px;color:var(--bad)">${esc(x)}</div>`).join('')}
+ <div class="hint" style="margin:10px 0">Setelah ditutup, data bertanggal sampai ${upto} (faktur, arus kas, beban, aset, slip gaji, saldo awal rekening) tidak bisa diubah atau dihapus dari Backoffice. Admin bisa membuka kembali.</div>
+ <div class="acts2"><button class="btn pri" onclick="tbDo('${upto}',this)">Tutup Buku Sampai ${upto}</button><button class="btn" onclick="closeDlg()">Batal</button></div>`,true);
+}
+function tbDo(upto,btn){
+ if(!tbAdm())return;
+ const last=lockTs();if(last&&tbEnd(upto)<=last){alert('Tanggal harus setelah tutup buku terakhir.');return}
+ const c=tbCalc(upto,last?last+1:0),A=D.akun||{},by=cfg.nm||cfg.hp||'';
+ const rec={id:'tb'+Date.now().toString(36),upto,ts:c.ts,from:c.from,at:Date.now(),by,inc:c.inc,exp:c.exp,net:c.net,re:c.re,ta:c.ta,tl:c.tl,te:c.te,bal:c.bal};
+ const lg=((A.tblog||[]).concat([{at:rec.at,by,act:'tutup',upto}])).slice(-30);
+ safe(()=>push('akun',{...A,closings:(A.closings||[]).concat([rec]),tblog:lg}),btn);
+}
+async function tbReopen(id,btn){
+ if(!tbAdm())return;
+ const l=tbList(),r=l[l.length-1];if(!r||String(r.id)!==String(id))return;
+ if(!await cfm('Buka kembali buku yang ditutup sampai '+dk(+r.ts)+'? Data periode itu bisa diubah lagi, dan laba ditahan dihitung ulang.'))return;
+ const A=D.akun||{},by=cfg.nm||cfg.hp||'',lg=((A.tblog||[]).concat([{at:Date.now(),by,act:'buka',upto:r.upto}])).slice(-30);
+ safe(()=>push('akun',{...A,closings:(A.closings||[]).filter(x=>String(x.id)!==String(id)),tblog:lg}),btn);
+}
+function tbView(id){
+ const r=tbList().find(x=>String(x.id)===String(id));if(!r)return;
+ const sec=(t,k)=>{const l=(r.bal||[]).filter(x=>x[2]===k);return`<tr class="ft"><td colspan="3">${t}</td></tr>${l.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="r">${rp(x[3])}</td></tr>`).join('')}`};
+ dlg(`<h3>Saldo Awal Periode Berikutnya</h3><div class="mut" style="margin-bottom:8px">Per akhir ${dk(+r.ts)} · ditutup oleh ${esc(r.by||'-')}</div>
+ <div class="tw" style="max-height:55vh;overflow:auto"><table><tr><th>Kode</th><th>Akun</th><th class="r">Saldo</th></tr>${sec('Aset','A')}<tr><td colspan="2"><i>Total aset</i></td><td class="r"><i>${rp(r.ta)}</i></td></tr>${sec('Kewajiban','L')}<tr><td colspan="2"><i>Total kewajiban</i></td><td class="r"><i>${rp(r.tl)}</i></td></tr>${sec('Ekuitas','E')}<tr><td></td><td>Laba ditahan (sampai ${dk(+r.ts)})</td><td class="r">${rp(r.re)}</td></tr><tr><td colspan="2"><i>Total ekuitas</i></td><td class="r"><i>${rp(r.te)}</i></td></tr></table></div>
+ <div class="acts2"><button class="btn" onclick="closeDlg()">Tutup</button></div>`,true);
+}
+
 function vCoa(){
  const s=jSums(0,asOf()),l=aSorted(),kids=id=>l.filter(m=>m.parent===id),tot=id=>jSaldo(s,id)+sum(kids(id),k=>tot(k.id));
  const rows=[];l.filter(m=>!m.parent||!jBuild().meta[m.parent]).forEach(m=>{rows.push([m,0]);kids(m.id).forEach(k=>rows.push([k,1]))});
@@ -4422,9 +4540,9 @@ function nrData(d){
  const A=[],Lb=[],Eq=[];
  d.l.forEach(m=>{const v=jSaldo(d.sA,m.id);if(!v&&m.type!=='A')return;if(m.type==='A'&&v)A.push({n:m.name,v,sub:assetSub(m),id:m.id});else if(m.type==='L'&&v)Lb.push({n:m.name,v,sub:liabSub(m),id:m.id});else if(m.type==='E'&&v)Eq.push({n:m.name,v,id:m.id})});
  const laba=sum(d.l.filter(m=>m.type==='R'),m=>jSaldo(d.sA,m.id))-sum(d.l.filter(m=>m.type==='X'),m=>jSaldo(d.sA,m.id));
- const yS=new Date(new Date(Math.min(d.end-1,Date.now())).getFullYear(),0,1).getTime(),sY=jSums(0,yS),
+ const xT=Math.min(d.end-1,Date.now()),tcl=tbList().filter(c=>+c.ts<=xT).pop(),yS=tcl?+tcl.ts+1:new Date(new Date(xT).getFullYear(),0,1).getTime(),sY=jSums(0,yS),
   labaY0=sum(d.l.filter(m=>m.type==='R'),m=>jSaldo(sY,m.id))-sum(d.l.filter(m=>m.type==='X'),m=>jSaldo(sY,m.id));
- Eq.push({n:'Laba ditahan (tahun-tahun sebelumnya)',v:labaY0});Eq.push({n:'Laba tahun berjalan',v:laba-labaY0});
+ Eq.push({n:tcl?'Laba ditahan (sampai tutup buku '+dk(+tcl.ts)+')':'Laba ditahan (tahun-tahun sebelumnya)',v:labaY0});Eq.push({n:tcl?'Laba periode berjalan':'Laba tahun berjalan',v:laba-labaY0});
  let adj=0;if(d.live){const fis=Math.round(sum((D.products||[]).filter(p=>p.trackStock!==false),p=>(+p.stock||0)*(+p.cogs||0))),led=jSaldo(d.sA,'persediaan')+sum(d.l.filter(m=>m.parent==='persediaan'),m=>jSaldo(d.sA,m.id));adj=fis-led;if(adj){A.push({n:'Penyesuaian persediaan ke stok fisik',v:adj,sub:'lancar'});Eq.push({n:'Selisih persediaan (penyesuaian)',v:adj})}}
  return{A,Lb,Eq,ta:sum(A,x=>x.v),tl:sum(Lb,x=>x.v),te:sum(Eq,x=>x.v),adj};
 }
