@@ -4385,34 +4385,40 @@ function vTutupBuku(){
  <div class="hint" style="margin-top:8px">Saat tutup buku: laba atau rugi periode dipindah ke <b>Laba ditahan</b> di Neraca, dan saldo akhir akun menjadi saldo awal periode berikutnya. Kolom <b>Data sekarang</b> membandingkan angka saat ditutup dengan angka hari ini. Kalau tertulis Berubah, ada data bertanggal periode itu yang masuk lagi (misalnya dari kasir) setelah ditutup.</div>
  ${lg.length?`<div class="hint" style="margin-top:10px"><b>Riwayat</b>: ${lg.map(x=>esc((x.act==='buka'?'Dibuka kembali ':'Ditutup ')+'s/d '+x.upto+' oleh '+(x.by||'-')+' ('+dk(+x.at)+')')).join(' · ')}</div>`:''}</div>`;
 }
+function tbFrom(fs,last){const mn=last?dk(last+86400000):dk(jStart());return fs<=mn?(last?last+1:0):new Date(fs+'T00:00:00').getTime()}
 function tbNew(){
  if(!tbAdm())return;
  const last=lockTs(),t0=new Date();t0.setHours(0,0,0,0);const y=new Date(t0.getTime()-1),mx=dk(y.getTime()),mn=last?dk(last+86400000):dk(jStart());
  const m=new Date(t0.getFullYear(),t0.getMonth(),0),def=dk(m.getTime())>=mn?dk(m.getTime()):'';
- dlg(`<h3>Tutup Buku</h3><div class="mut" style="margin-bottom:8px">Pilih tanggal terakhir yang ikut ditutup. ${last?'Sebelumnya ditutup sampai <b>'+dk(last)+'</b>.':''} Paling akhir kemarin (${mx}).</div>
- ${fld('tb_d','Tutup buku sampai tanggal',def,'date','','min="'+mn+'" max="'+mx+'"')}
+ dlg(`<h3>Tutup Buku</h3><div class="mut" style="margin-bottom:8px">Tentukan periode yang ditutup. ${last?'Sebelumnya ditutup sampai <b>'+dk(last)+'</b>, jadi periode baru mulai setelah itu.':''} Tanggal sampai paling akhir kemarin (${mx}).</div>
+ ${fld('tb_f','Dari tanggal',mn,'date','','min="'+mn+'" max="'+mx+'"')}
+ ${fld('tb_d','Sampai tanggal',def,'date','','min="'+mn+'" max="'+mx+'"')}
  <div class="acts2"><button class="btn pri" onclick="tbPreview()">Lihat Ringkasan</button><button class="btn" onclick="closeDlg()">Batal</button></div>`);
 }
 function tbPreview(){
  if(!tbAdm())return;
- const upto=v('tb_d'),last=lockTs();
- if(!/^\d{4}-\d{2}-\d{2}$/.test(upto)){alert('Pilih tanggalnya dulu.');return}
+ const upto=v('tb_d'),fs=v('tb_f'),last=lockTs();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(upto)||!/^\d{4}-\d{2}-\d{2}$/.test(fs)){alert('Isi tanggal dari dan sampai dulu.');return}
+ if(last&&tbEnd(upto)<=last){alert('Tanggal harus setelah tutup buku terakhir ('+dk(last)+').');return}
+ const mn=last?dk(last+86400000):dk(jStart());
+ if(fs<mn){alert('Tanggal dari tidak boleh sebelum '+mn+(last?' (periode sebelumnya sudah ditutup sampai '+dk(last)+', tidak boleh tumpang tindih).':' (awal pembukuan).'));return}
+ if(fs>upto){alert('Tanggal dari harus sebelum atau sama dengan tanggal sampai.');return}
  const t0=new Date();t0.setHours(0,0,0,0);
  if(tbEnd(upto)>=t0.getTime()){alert('Tanggal paling akhir adalah kemarin.');return}
- if(last&&tbEnd(upto)<=last){alert('Tanggal harus setelah tutup buku terakhir ('+dk(last)+').');return}
  if(tbEnd(upto)<jStart()){alert('Tanggal sebelum awal pembukuan ('+dk(jStart())+').');return}
- const c=tbCalc(upto,last?last+1:0),w=tbWarn(c);
- dlg(`<h3>Ringkasan Tutup Buku</h3><div class="mut" style="margin-bottom:8px">Periode ${last?dk(last+1):'awal pembukuan'} s/d <b>${upto}</b> · ${c.ent} jurnal</div>
+ const fm=tbFrom(fs,last),c=tbCalc(upto,fm),w=tbWarn(c);
+ if(fs>mn)w.push('Tanggal '+mn+' s/d '+dk(new Date(fs+'T00:00:00').getTime()-1)+' tidak masuk periode ini, tetapi tetap ikut terkunci dan labanya tetap masuk Laba ditahan. Kalau tidak diinginkan, ubah tanggal dari menjadi '+mn+'.');
+ dlg(`<h3>Ringkasan Tutup Buku</h3><div class="mut" style="margin-bottom:8px">Periode <b>${fs}</b> s/d <b>${upto}</b> · ${c.ent} jurnal</div>
  <div class="kg"><div class="kc"><small>Pendapatan</small><b>${rp(c.inc)}</b></div><div class="kc"><small>Beban</small><b>${rp(c.exp)}</b></div><div class="kc"><small>${c.net<0?'Rugi':'Laba'} bersih</small><b style="color:var(--${c.net<0?'bad':'ok'})">${rp(c.net)}</b></div></div>
  <div class="tw"><table><tr><td>${c.net<0?'Rugi':'Laba'} periode dipindah ke Laba ditahan</td><td class="r">${rp(c.net)}</td></tr><tr><td>Laba ditahan setelah tutup buku</td><td class="r"><b>${rp(c.re)}</b></td></tr><tr><td>Total aset (saldo awal periode berikutnya)</td><td class="r">${rp(c.ta)}</td></tr><tr><td>Total kewajiban</td><td class="r">${rp(c.tl)}</td></tr><tr><td>Total ekuitas (termasuk laba ditahan)</td><td class="r">${rp(c.te)}</td></tr></table></div>
  ${w.map(x=>`<div class="note" style="margin-top:10px;color:var(--bad)">${esc(x)}</div>`).join('')}
  <div class="hint" style="margin:10px 0">Setelah ditutup, data bertanggal sampai ${upto} (faktur, arus kas, beban, aset, slip gaji, saldo awal rekening) tidak bisa diubah atau dihapus dari Backoffice. Admin bisa membuka kembali.</div>
- <div class="acts2"><button class="btn pri" onclick="tbDo('${upto}',this)">Tutup Buku Sampai ${upto}</button><button class="btn" onclick="closeDlg()">Batal</button></div>`,true);
+ <div class="acts2"><button class="btn pri" onclick="tbDo('${upto}','${fs}',this)">Tutup Buku Sampai ${upto}</button><button class="btn" onclick="closeDlg()">Batal</button></div>`,true);
 }
-function tbDo(upto,btn){
+function tbDo(upto,fs,btn){
  if(!tbAdm())return;
  const last=lockTs();if(last&&tbEnd(upto)<=last){alert('Tanggal harus setelah tutup buku terakhir.');return}
- const c=tbCalc(upto,last?last+1:0),A=D.akun||{},by=cfg.nm||cfg.hp||'';
+ const c=tbCalc(upto,tbFrom(fs,last)),A=D.akun||{},by=cfg.nm||cfg.hp||'';
  const rec={id:'tb'+Date.now().toString(36),upto,ts:c.ts,from:c.from,at:Date.now(),by,inc:c.inc,exp:c.exp,net:c.net,re:c.re,ta:c.ta,tl:c.tl,te:c.te,bal:c.bal};
  const lg=((A.tblog||[]).concat([{at:rec.at,by,act:'tutup',upto}])).slice(-30);
  safe(()=>push('akun',{...A,closings:(A.closings||[]).concat([rec]),tblog:lg}),btn);
@@ -4432,14 +4438,26 @@ function tbView(id){
  <div class="acts2"><button class="btn" onclick="closeDlg()">Tutup</button></div>`,true);
 }
 
+function tbLast(end){return tbList().map(c=>+c.ts).filter(t=>t<=end-1).pop()||0}
+function sCum(end){
+ const L=tbLast(end);if(!L)return jSums(0,end);
+ const J=jBuild(),s={};
+ J.ents.forEach(e=>{if(e.ts>=end)return;e.lines.forEach(l=>{const m=J.meta[l[0]];if(m&&(m.type==='R'||m.type==='X')&&e.ts<=L)return;const o=s[l[0]]||(s[l[0]]={dr:0,cr:0});o.dr+=l[1];o.cr+=l[2]})});
+ return s;
+}
+function tbReRow(d){
+ const L=tbLast(d.end);if(!L)return[];
+ const s=jSums(0,L+1),l=d.l,v=sum(l.filter(m=>m.type==='R'),m=>jSaldo(s,m.id))-sum(l.filter(m=>m.type==='X'),m=>jSaldo(s,m.id));
+ return v?[{m:{code:'3-9990',name:'Laba ditahan (hasil tutup buku)'},dr:v<0?-v:0,cr:v>0?v:0}]:[];
+}
 function vCoa(){
- const s=jSums(0,asOf()),l=aSorted(),kids=id=>l.filter(m=>m.parent===id),tot=id=>jSaldo(s,id)+sum(kids(id),k=>tot(k.id));
+ const s=sCum(asOf()),l=aSorted(),kids=id=>l.filter(m=>m.parent===id),tot=id=>jSaldo(s,id)+sum(kids(id),k=>tot(k.id));
  const rows=[];l.filter(m=>!m.parent||!jBuild().meta[m.parent]).forEach(m=>{rows.push([m,0]);kids(m.id).forEach(k=>rows.push([k,1]))});
  return`${akNote()}<div class="card"><div class="tool"><span class="mut">Saldo per ${esc(asLbl(asOf()))}</span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="coaCsv()">${ic('dl',16)} Excel</button><button class="btn pri" onclick="akunNew('','')">+ Akun Induk</button><button class="btn" onclick="plotOpen()">Plot Akun</button><button class="btn" onclick="akunBasis()">Metode Pencatatan</button><button class="btn pri" onclick="akunSetup()">Atur Saldo Awal</button></span></div>
  <div class="tw"><table><tr><th>Kode</th><th>Nama akun</th><th>Jenis</th><th class="r">Saldo</th><th></th></tr>${rows.map(([m,d])=>{const hk=kids(m.id).length;return`<tr class="cl" onclick="${m.custom?'akunNew':'akunEdit'}('${esc(m.id)}')"><td><b>${esc(m.code)}</b></td><td style="${d?'padding-left:26px':''}${hk?';font-weight:600':''}">${d?'↳ ':''}${esc(m.name)}</td><td>${m.hpp?'HPP':akKind(m)}</td><td class="r"${hk?' style="font-weight:600"':''}>${rp(hk?tot(m.id):jSaldo(s,m.id))}</td><td style="text-align:right">${!m.parent&&akunPar(m)?`<button class="btn sm" title="Tambah sub akun di bawah ${esc(m.name)}" onclick="event.stopPropagation();akunNew('','${esc(m.id)}')">+ Sub</button>`:''}</td></tr>`}).join('')}</table></div>
  <div class="hint" style="margin-top:8px">Akun rekening mengikuti menu Rekening, dan akun beban mengikuti kategori pengeluaran. Ketuk satu baris untuk mengubah. Pakai <b>+ Akun Induk</b> untuk membuat kelompok akun baru, atau <b>+ Sub</b> di tiap baris untuk menambah sub akunnya; kodenya otomatis mengikuti induknya.</div></div>`;
 }
-function coaCsv(){const s=jSums(0,asOf());csv('Daftar-Akun',[['Kode','Nama','Jenis','Saldo'],...aSorted().map(m=>[m.code,m.name,akKind(m),jSaldo(s,m.id)])])}
+function coaCsv(){const s=sCum(asOf());csv('Daftar-Akun',[['Kode','Nama','Jenis','Saldo'],...aSorted().map(m=>[m.code,m.name,akKind(m),jSaldo(s,m.id)])])}
 function akunSetup(){
  const a=AKUN();
  dlg(`<h3>Saldo Awal Pembukuan</h3><div class="mut" style="margin-bottom:8px">Jurnal dihitung mulai tanggal ini. Transaksi sebelum tanggal ini tidak ikut. Saldo awal kas dan bank diambil dari menu Rekening. Modal awal dihitung otomatis sebagai selisihnya.</div>
@@ -4484,7 +4502,8 @@ function jurnalCsv(){const J=jBuild(),rows=[['No','Tanggal','Sumber','Keterangan
 function bukuRows(id){
  const[a,b]=range(),m=jBuild().meta[id];if(!m)return{rows:[],open:0,close:0};
  const nrm=aNorm(m.type);let bal=0;const rows=[];let open=0;
- jBuild().ents.forEach(e=>{e.lines.forEach(x=>{if(x[0]!==id)return;const d=(x[1]-x[2])*nrm;if(e.ts<a){bal+=d;open=bal}else if(e.ts<b){bal+=d;rows.push({ts:e.ts,no:e.no,desc:e.desc,dr:x[1],cr:x[2],bal})}})});
+ const Lc=(m.type==='R'||m.type==='X')?(tbList().map(c=>+c.ts).filter(t=>t<a).pop()||0):0;
+ jBuild().ents.forEach(e=>{e.lines.forEach(x=>{if(x[0]!==id||e.ts<=Lc)return;const d=(x[1]-x[2])*nrm;if(e.ts<a){bal+=d;open=bal}else if(e.ts<b){bal+=d;rows.push({ts:e.ts,no:e.no,desc:e.desc,dr:x[1],cr:x[2],bal})}})});
  return{rows,open,close:bal,m};
 }
 function vBuku(){
@@ -4497,8 +4516,8 @@ function vBuku(){
 function bukuCsv(){const B=bukuRows(JL.acc);csv('Buku-Besar-'+(B.m?B.m.code:''),[['Tanggal','No','Keterangan','Debit','Kredit','Saldo'],['','','Saldo awal','','',B.open],...B.rows.map(r=>[dk(r.ts),r.no,r.desc,r.dr,r.cr,r.bal])])}
 
 function lapData(){
- const[a,b]=range(),end=asOf(),sP=jSums(a,b),sA=jSums(0,end),l=aSorted();
- return{a,b,end,sP,sA,l,live:!isFinite(b)||b>Date.now()};
+ const[a,b]=range(),end=asOf(),sP=jSums(a,b),sA=jSums(0,end),sN=sCum(end),l=aSorted();
+ return{a,b,end,sP,sA,sN,l,live:!isFinite(b)||b>Date.now()};
 }
 function vLapKeu(){
  const T=[['ns','Neraca Saldo'],['lr','Laba Rugi'],['nr','Neraca']],d=lapData();
@@ -4514,7 +4533,7 @@ function lapDrill(id){
  <div class="acts2"><button class="btn pri" onclick="JL.acc='${esc(id)}';closeDlg();go('buku')">Buka di Buku Besar</button><button class="btn" onclick="closeDlg()">Tutup</button></div>`,true);
 }
 function lapNS(d){
- const rows=d.l.map(m=>{const o=d.sA[m.id]||{dr:0,cr:0},n=o.dr-o.cr;return{m,dr:n>0?n:0,cr:n<0?-n:0}}).filter(r=>r.dr||r.cr),td=sum(rows,r=>r.dr),tc=sum(rows,r=>r.cr);
+ const rows=d.l.map(m=>{const o=d.sN[m.id]||{dr:0,cr:0},n=o.dr-o.cr;return{m,dr:n>0?n:0,cr:n<0?-n:0}}).filter(r=>r.dr||r.cr).concat(tbReRow(d)),td=sum(rows,r=>r.dr),tc=sum(rows,r=>r.cr);
  return`<p class="mut">Neraca saldo per ${esc(asLbl(d.end))}</p><div class="tw"><table><tr><th>Kode</th><th>Akun</th><th class="r">Debit</th><th class="r">Kredit</th></tr>${rows.map(r=>`<tr><td>${esc(r.m.code)}</td><td>${esc(r.m.name)}</td><td class="r">${r.dr?rp(r.dr):''}</td><td class="r">${r.cr?rp(r.cr):''}</td></tr>`).join('')}<tr class="ft"><td colspan="2">Total</td><td class="r">${rp(td)}</td><td class="r">${rp(tc)}</td></tr></table></div><div class="hint">${td===tc?'Seimbang: debit sama dengan kredit.':'Tidak seimbang. Selisih '+rp(td-tc)+'.'}</div>`;
 }
 function lrData(d){
